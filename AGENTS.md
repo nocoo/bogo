@@ -5,8 +5,10 @@ Docs: [README](README.md) · [Architecture](docs/architecture/03-system-architec
 
 ## Commands & Pitfalls
 
-- Local dev: `bun run seed:local && bun run dev` serves UI on `https://bogo.dev.hexly.ai` (`127.0.0.1:7036`) proxying `/api` to local Worker `37036`.
-- Build order: run `bun run build` (emits `@bogo/ui` into `packages/worker/static`) before HTTP, browser, or CLI integration suites.
+- Local dev: `bun run seed:local && bun run dev` serves UI on `https://bogo.dev.hexly.ai` (`127.0.0.1:7036`) proxying `/api` to local Worker `37036` (`cf dev`, local D1 state in `packages/worker/.cloudflare/state`).
+- Cloudflare CLI (`cf@1.0.0`, `packages/worker/cloudflare.config.ts` + `vite.config.mts`):
+  - Build order: `bun run build` builds `@bogo/ui` into `packages/worker/static`, then runs `cf build` emitting Build Output v1 into `packages/worker/.cloudflare/output`; run before HTTP, browser, or CLI integration suites.
+  - Types & deploy check: `bun run --cwd packages/worker cf:typegen` (`cf workers types` → `.cloudflare/types/index.d.ts`), `bun run deploy:check` (`cf deploy --prebuilt --dry-run`), and D1 migrations by UUID (`cf d1 migrations apply 128a2c4f-1819-4747-9704-e296b905a8ef --dir packages/worker/migrations`, add `--local` for local dev).
 - Worker API E2E: `bun turbo test:e2e --filter=@bogo/worker` refuses inherited `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, or `CF_API_TOKEN`.
 - CLI E2E: `bun run test:cli-e2e` needs `clip` on `PATH` or sibling `../clip`; CI sets `BOGO_REQUIRE_CLI_E2E=1` (never bypass via `BOGO_SKIP_CLI_E2E`).
 - Structural gates: `bun run gate:routes`, `bun run gate:pages`, `bun run gate:clip-yaml`, `bun run gate:security`; `bun run test:e2e:pw` needs Chromium.
@@ -28,13 +30,13 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 
 - `L2 Runtime`: `N/A` (verified via `L3` Worker API suite); `P1 Package`: `N/A` (Worker deploys to Cloudflare, not npm).
 - `L1 Unit`: `shared`, `worker`, and `ui` enforce 90% statements/lines/functions and 85% branches (`ui` excludes View/context `.tsx` shells covered by `L4`).
-- `L3`, `L4`, and `L4: E2E (CLI)` reuse `B1` artifacts (`packages/shared/dist`, `packages/worker/static`); `pre-push` stdin ref checks are `planned`.
+- `L3`, `L4`, and `L4: E2E (CLI)` reuse `B1` artifacts (`packages/shared/dist`, `packages/worker/static`), while `deploy` reuses `packages/worker/.cloudflare/output`; `pre-push` stdin ref checks are `planned`.
 
 ## Resources & Isolation
 
-| Lane         | Endpoint / State                                          | Boundary                                                             |
-| ------------ | --------------------------------------------------------- | -------------------------------------------------------------------- |
-| Daily dev    | UI `127.0.0.1:7036` (`bogo.dev.hexly.ai`), Worker `37036` | Local dev D1 + `bun run seed:local`; never reused by automated tests |
-| Worker / CLI | Allocated loopback ports; per-run temp stores             | Owned local Wrangler config, isolated `HOME`, `_test_marker` D1      |
-| Browser (PW) | `127.0.0.1:27036`; per-run temp store                     | Fresh owned server (`reuseExistingServer: false`), `SIGTERM` cleanup |
-| Prod         | `https://bogo.hexly.ai`, `https://api.bogo.hexly.ai`      | Read-only checks unless release/deploy is authorized                 |
+| Lane         | Endpoint / State                                          | Boundary                                                                     |
+| ------------ | --------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Daily dev    | UI `127.0.0.1:7036` (`bogo.dev.hexly.ai`), Worker `37036` | Local dev D1 + `bun run seed:local`; never reused by automated tests         |
+| Worker / CLI | Allocated loopback ports; per-run temp stores             | Isolated `cf dev --mode test` + temp `BOGO_PERSIST_STATE`, `_test_marker` D1 |
+| Browser (PW) | `127.0.0.1:27036`; per-run temp store                     | Fresh owned server (`reuseExistingServer: false`), `SIGTERM` cleanup         |
+| Prod         | `https://bogo.hexly.ai`, `https://api.bogo.hexly.ai`      | Read-only checks unless release/deploy is authorized                         |

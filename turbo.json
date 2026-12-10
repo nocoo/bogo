@@ -2,8 +2,9 @@
 	"$schema": "https://turbo.build/schema.json",
 	"globalPassThroughEnv": [
 		"BOGO_E2E_BASE",
-		"BOGO_E2E_CONFIG",
 		"BOGO_E2E_PERSIST",
+		"BOGO_PERSIST_STATE",
+		"BOGO_TEST_ENTRYPOINT",
 		"BOGO_REQUIRE_CLI_E2E",
 		"BOGO_SKIP_CLI_E2E",
 		"BUN_CONFIG_REGISTRY",
@@ -17,6 +18,10 @@
 		"@bogo/ui#build": {
 			"dependsOn": ["^build"],
 			"outputs": ["../worker/static/**"]
+		},
+		"@bogo/worker#build": {
+			"dependsOn": ["^build", "@bogo/ui#build"],
+			"outputs": [".cloudflare/output/**"]
 		},
 		"typecheck": {
 			"dependsOn": ["^build"]

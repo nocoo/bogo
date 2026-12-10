@@ -9,8 +9,9 @@
 	"scripts": {
 		"start": "turbo dev",
 		"dev": "turbo dev",
-		"build": "turbo build --filter=@bogo/ui",
-		"deploy": "turbo build --filter=@bogo/ui && cd packages/worker && npx wrangler deploy --env production",
+		"build": "turbo build --filter=@bogo/ui && bun run --cwd packages/worker build",
+		"deploy": "bun run build && bun run --cwd packages/worker deploy",
+		"deploy:check": "bun run --cwd packages/worker deploy:check",
 		"typecheck": "turbo typecheck",
 		"lint": "biome check --error-on-warnings .",
 		"lint:fix": "biome check --write .",
@@ -44,6 +45,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
 		"@vitest/coverage-v8": "5.1.2",
+		"cf": "1.0.0",
 		"husky": "^9.1.0",
 		"picomatch": "^4.0.7",
 		"turbo": "^2.11.13",

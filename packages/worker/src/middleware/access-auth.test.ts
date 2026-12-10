@@ -195,7 +195,7 @@ describe("accessAuth — Bearer branch", () => {
 	});
 
 	it("on localhost host + valid bogo_ bearer, the bearer branch wins over the localhost shortcut", async () => {
-		// This is the critical case: a revoked token in wrangler dev must still
+		// This is the critical case: a revoked token in cf dev must still
 		// 401, not fall through to dev@localhost. Here we use a valid token to
 		// confirm the bearer branch runs (sets bearer/owner_email) instead of
 		// the localhost branch (which would set dev@localhost/localhost).

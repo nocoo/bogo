@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import {
@@ -59,11 +59,9 @@ describe("test Worker readiness", () => {
 		).rejects.toThrow("Test Worker exited (42): startup configuration rejected");
 	});
 
-	test("reports a genuinely invalid Wrangler entrypoint from its owned config", async () => {
+	test("reports a genuinely invalid Worker entrypoint from its owned config", async () => {
 		const fixture = createTestWorker();
-		const config = JSON.parse(readFileSync(fixture.config, "utf8"));
-		config.main = join(fixture.directory, "missing-entry.ts");
-		writeFileSync(fixture.config, JSON.stringify(config));
+		fixture.setEntrypoint(join(fixture.directory, "missing-entry.ts"));
 		try {
 			await expect(fixture.start(await availablePort())).rejects.toThrow("missing-entry.ts");
 		} finally {
@@ -79,9 +77,7 @@ describe("test Worker readiness", () => {
 			entry,
 			'export default { fetch() { return Response.json({status:"error",component:"worker"}, {status:503}); } };',
 		);
-		const config = JSON.parse(readFileSync(fixture.config, "utf8"));
-		config.main = entry;
-		writeFileSync(fixture.config, JSON.stringify(config));
+		fixture.setEntrypoint(entry);
 		await expect(fixture.start(port)).rejects.toThrow("HTTP 503");
 		expect(existsSync(fixture.directory)).toBe(false);
 		await expect(

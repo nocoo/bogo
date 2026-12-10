@@ -15,8 +15,8 @@ dist/
 !.env.example
 .dev.vars
 
-# Wrangler
-.wrangler/
+# Cloudflare
+.cloudflare/
 
 # OS
 .DS_Store

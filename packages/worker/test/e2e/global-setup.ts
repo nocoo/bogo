@@ -14,7 +14,6 @@ export async function setup(): Promise<void> {
 		const port = await availablePort();
 		await fixture.start(port);
 		process.env.BOGO_E2E_BASE = `http://127.0.0.1:${port}`;
-		process.env.BOGO_E2E_CONFIG = fixture.config;
 		process.env.BOGO_E2E_PERSIST = fixture.persist;
 	} catch (error) {
 		await fixture.stop();

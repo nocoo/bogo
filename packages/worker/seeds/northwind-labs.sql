@@ -1,4 +1,4 @@
--- Local-only fixture for wrangler D1 (--local).
+-- Local-only fixture for local D1 (`cf d1 migrations apply --local`).
 -- Do not apply with --remote. Re-run replaces workspace "Northwind Labs".
 -- Apply via: bun run seed:local
 --

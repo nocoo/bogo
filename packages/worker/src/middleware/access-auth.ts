@@ -23,7 +23,7 @@ export function isLocalhost(host: string): boolean {
 
 export async function accessAuth(c: Context<AppEnv>, next: Next) {
 	// Bearer branch must run BEFORE the localhost shortcut so a revoked bogo_*
-	// token on wrangler dev still 401s instead of falling through to
+	// token on cf dev still 401s instead of falling through to
 	// dev@localhost. Non-bogo_ Bearer values (e.g. CF Access service token
 	// JWTs) skip this branch and fall through to the CF Access path.
 	const auth = c.req.header("Authorization") ?? "";

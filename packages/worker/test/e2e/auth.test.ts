@@ -1,7 +1,5 @@
-import { execFileSync } from "node:child_process";
-import { dirname, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { testEnvironment } from "../../../../tests/helpers/test-worker";
+import { execTestDatabase } from "../../../../tests/helpers/test-worker";
 
 // Full bearer auth lifecycle E2E for the bogo CLI flow.
 //
@@ -12,7 +10,6 @@ import { testEnvironment } from "../../../../tests/helpers/test-worker";
 // `confirm` token. `mintViaConsent` follows both steps from the same fetch
 // context to keep tests honest about the real flow.
 
-const wrangler = resolve(import.meta.dirname, "../../node_modules/.bin/wrangler");
 const BASE = process.env.BOGO_E2E_BASE || "http://localhost:17036";
 
 async function mintViaConsent(opts: {
@@ -123,30 +120,12 @@ describe("bearer auth lifecycle (login → use → revoke → reject)", () => {
 		// from a restricted charset (`bogo_` + base64url), so the literal
 		// concatenation here cannot inject SQL.
 		const prefix = (token as string).slice(0, 12);
-		const config = process.env.BOGO_E2E_CONFIG;
 		const persist = process.env.BOGO_E2E_PERSIST;
-		if (!config || !persist) throw new Error("Missing isolated E2E database");
-		const execute = (sql: string) =>
-			execFileSync(
-				wrangler,
-				[
-					"d1",
-					"execute",
-					"bogo",
-					"--config",
-					config,
-					"--local",
-					"--persist-to",
-					persist,
-					"--command",
-					sql,
-					"--json",
-				],
-				{ cwd: dirname(config), env: testEnvironment(dirname(config)), encoding: "utf8" },
-			);
-		const marker = JSON.parse(execute("SELECT value FROM _test_marker WHERE key='env'"));
-		expect(marker[0].results).toEqual([{ value: "test" }]);
-		execute(`UPDATE api_tokens SET revoked_at=datetime('now') WHERE prefix='${prefix}'`);
+		if (!persist) throw new Error("Missing isolated E2E database");
+		execTestDatabase(
+			persist,
+			`UPDATE api_tokens SET revoked_at=datetime('now') WHERE prefix='${prefix}'`,
+		);
 
 		// Step 4 — the same bearer now lands on the bearer branch's 401, NOT
 		// on the localhost shortcut. This is the assertion that the bearer

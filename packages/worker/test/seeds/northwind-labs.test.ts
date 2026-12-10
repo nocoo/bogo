@@ -37,7 +37,7 @@ describe("northwind-labs seed sql", () => {
 		expect(sql).toContain("DELETE FROM document_types");
 		expect(sql).toContain("Northwind Labs");
 		expect(sql).toContain("--remote");
-		expect(sql).not.toMatch(/wrangler d1 .*--remote/);
+		expect(sql).not.toMatch(/(?:wrangler|cf) d1 .*--remote/);
 	});
 
 	it("inserts the connected fixture", () => {

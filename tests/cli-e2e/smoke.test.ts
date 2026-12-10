@@ -26,7 +26,7 @@ import { availablePort, createTestWorker, testEnvironment } from "../helpers/tes
 //      so we shadow PATH with a fake-bin that contains failing `open`
 //      / `xdg-open`. The failure makes performLogin log the URL to
 //      stdout; the test parses it and completes the loopback via fetch.
-//   3. D1 revoke must use the SAME --persist-to dir the wrangler dev
+//   3. D1 revoke must use the SAME persist dir the cf dev
 //      server reads from. We use a per-test PERSIST under TMP.
 //   4. Generated commands print the full response wrapped in `{data:…}`.
 //      All assertions go through JSON.parse(stdout).data.
@@ -153,7 +153,7 @@ maybeDescribe("bogo CLI e2e (login + CRUD + revoke)", () => {
 			await fixture.start(port);
 
 			// Generate a CLI from a temporary schema with baseUrl + loginUrl
-			// both pointed at our wrangler dev port. clip's generator
+			// both pointed at our cf dev port. clip's generator
 			// hard-codes the api/login URL into the generated CLI at
 			// codegen time; CLIP_BASE_URL only overrides business request
 			// URLs, not login. clip.yaml may carry an absolute loginUrl

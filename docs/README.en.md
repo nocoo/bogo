@@ -97,7 +97,7 @@ Install dependencies and run `bun run build` first. From the repository root:
 | Chromium browser tests                         | `bunx playwright install chromium`, then `bun run test:e2e:pw` |
 | Generated CLI login, CRUD, and revocation flow | `bun run test:cli-e2e`; requires `clip`                        |
 
-API tests use local Wrangler and a separate D1 directory on port `17036`, and refuse an environment containing Cloudflare deployment credentials. Browser and CLI tests both use `27036`; run them separately and ensure that no other service owns the port. CLI tests use temporary credentials and a local consent flow.
+API tests use local `cf dev` (`--mode test`) with an isolated D1 state directory on an allocated loopback port, and refuse an environment containing Cloudflare deployment credentials. Browser tests use `27036`; CLI tests use temporary credentials, an allocated loopback port, and a local consent flow.
 
 ## Stack
 

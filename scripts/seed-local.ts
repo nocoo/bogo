@@ -1,21 +1,21 @@
+import { Database } from "bun:sqlite";
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
-import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Database } from "bun:sqlite";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const WORKER = join(ROOT, "packages/worker");
 const SEED = join(WORKER, "seeds/northwind-labs.sql");
-const D1_DIR = join(WORKER, ".wrangler/state/v3/d1/miniflare-D1DatabaseObject");
-const wranglerBin = createRequire(join(WORKER, "package.json")).resolve("wrangler");
+const D1_DIR = join(WORKER, ".cloudflare/state/v3/d1/miniflare-D1DatabaseObject");
+const D1_DATABASE_ID = "128a2c4f-1819-4747-9704-e296b905a8ef";
+const cfBin = join(ROOT, "node_modules/.bin/cf");
 
-function wrangler(args: string[]): void {
-	const result = spawnSync(process.execPath, [wranglerBin, ...args], {
+function runCf(args: string[]): void {
+	const result = spawnSync(cfBin, args, {
 		cwd: WORKER,
-		stdio: "inherit",
-		env: { ...process.env, CI: "true" },
+		stdio: ["ignore", "inherit", "inherit"],
+		env: { ...process.env, CI: "1" },
 	});
 	if (result.status !== 0) {
 		process.exit(result.status ?? 1);
@@ -27,7 +27,9 @@ function localD1Path(): string {
 		console.error(`local D1 directory missing: ${D1_DIR}`);
 		process.exit(1);
 	}
-	const files = readdirSync(D1_DIR).filter((name) => name.endsWith(".sqlite") && name !== "metadata.sqlite");
+	const files = readdirSync(D1_DIR).filter(
+		(name) => name.endsWith(".sqlite") && name !== "metadata.sqlite",
+	);
 	if (files.length !== 1) {
 		console.error(`expected one local D1 sqlite in ${D1_DIR}, found ${files.length}`);
 		process.exit(1);
@@ -46,7 +48,7 @@ if (process.argv.includes("--remote")) {
 }
 
 console.log("Applying local D1 migrations…");
-wrangler(["d1", "migrations", "apply", "bogo", "--local"]);
+runCf(["d1", "migrations", "apply", D1_DATABASE_ID, "--local"]);
 
 const dbPath = localD1Path();
 console.log(`Loading Northwind Labs seed into ${dbPath}…`);
@@ -59,7 +61,7 @@ try {
 } catch (err) {
 	const message = err instanceof Error ? err.message : String(err);
 	console.error(`seed failed: ${message}`);
-	console.error("Stop `bun dev` if wrangler has the local D1 file locked, then retry.");
+	console.error("Stop `bun dev` if cf dev has the local D1 file locked, then retry.");
 	process.exit(1);
 } finally {
 	db.close();

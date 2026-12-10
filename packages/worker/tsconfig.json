@@ -12,6 +12,6 @@
 			"@bogo/shared": ["../shared/src/index.ts"]
 		}
 	},
-	"include": ["src/**/*.ts"],
+	"include": ["src/**/*.ts", ".cloudflare/types/index.d.ts"],
 	"exclude": ["node_modules", "dist", "test", "src/**/*.test.ts"]
 }

@@ -97,7 +97,7 @@ node packages/cli/dist/index.js --help
 | Chromium 浏览器测试              | `bunx playwright install chromium`，然后 `bun run test:e2e:pw` |
 | 生成 CLI 的登录、CRUD 与撤销流程 | `bun run test:cli-e2e`，需要 `clip`                            |
 
-API 测试使用本地 Wrangler 与独立 D1 目录，端口为 `17036`，并拒绝携带 Cloudflare 部署凭据的环境。浏览器与 CLI 测试共用 `27036`，应逐项运行，确保该端口没有其他服务；CLI 测试使用临时凭据和本地授权流程。
+API 测试使用本地 `cf dev`（`--mode test`）与独立 D1 状态目录，自动分配回环端口，并拒绝携带 Cloudflare 部署凭据的环境。浏览器测试使用 `27036`，CLI 测试使用临时凭据、自动分配端口和本地授权流程。
 
 ## 技术栈
 

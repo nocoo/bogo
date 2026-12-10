@@ -1,12 +1,15 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const root = resolve(import.meta.dirname, "../..");
-const wrangler = join(root, "packages/worker/node_modules/.bin/wrangler");
+const workerDir = join(root, "packages/worker");
+const cfBin = join(root, "node_modules/.bin/cf");
+const TEST_D1_ID = "11111111-1111-4111-8111-111111111111";
 
 export function testEnvironment(home: string): NodeJS.ProcessEnv {
 	return {
@@ -14,10 +17,47 @@ export function testEnvironment(home: string): NodeJS.ProcessEnv {
 		HOME: home,
 		TMPDIR: tmpdir(),
 		CI: "1",
-		WRANGLER_SEND_METRICS: "false",
 		BUN_CONFIG_REGISTRY: process.env.BUN_CONFIG_REGISTRY,
 		NPM_CONFIG_REGISTRY: process.env.NPM_CONFIG_REGISTRY,
 	};
+}
+
+export function findLocalD1Sqlite(persistDir: string): string {
+	const d1Dir = join(persistDir, "v3/d1/miniflare-D1DatabaseObject");
+	if (!existsSync(d1Dir)) {
+		throw new Error(`Local D1 directory missing: ${d1Dir}`);
+	}
+	const files = readdirSync(d1Dir).filter(
+		(name) => name.endsWith(".sqlite") && name !== "metadata.sqlite",
+	);
+	if (files.length !== 1) {
+		throw new Error(`Expected one local D1 sqlite in ${d1Dir}, found ${files.length}`);
+	}
+	return join(d1Dir, files[0]);
+}
+
+export function assertTestMarker(persistDir: string): void {
+	const db = new DatabaseSync(findLocalD1Sqlite(persistDir));
+	try {
+		const row = db.prepare("SELECT value FROM _test_marker WHERE key='env'").get() as
+			| { value?: string }
+			| undefined;
+		if (row?.value !== "test") {
+			throw new Error("Test database marker mismatch");
+		}
+	} finally {
+		db.close();
+	}
+}
+
+export function execTestDatabase(persistDir: string, sql: string): void {
+	assertTestMarker(persistDir);
+	const db = new DatabaseSync(findLocalD1Sqlite(persistDir));
+	try {
+		db.exec(sql);
+	} finally {
+		db.close();
+	}
 }
 
 export async function availablePort(): Promise<number> {
@@ -62,68 +102,33 @@ export async function waitForHealthyWorker(
 
 export function createTestWorker() {
 	const directory = mkdtempSync(join(tmpdir(), "bogo-test-worker-"));
-	const config = join(directory, "wrangler.json");
 	const persist = join(directory, "state");
+	let entrypoint: string | undefined;
 	const env = testEnvironment(directory);
-	writeFileSync(
-		config,
-		JSON.stringify({
-			name: "bogo-test",
-			main: join(root, "packages/worker/src/index.ts"),
-			compatibility_date: "2025-03-14",
-			dev: { ip: "127.0.0.1", inspector_port: 0 },
-			d1_databases: [
-				{
-					binding: "DB",
-					database_name: "bogo",
-					database_id: "00000000-0000-0000-0000-000000000000",
-					migrations_dir: join(root, "packages/worker/migrations"),
-				},
-			],
-			assets: {
-				directory: join(root, "packages/worker/static"),
-				binding: "ASSETS",
-				run_worker_first: ["/api/*"],
-				not_found_handling: "single-page-application",
-			},
-			vars: {
-				ENVIRONMENT: "test",
-				CF_ACCESS_TEAM_DOMAIN: "test.cloudflareaccess.com",
-				CF_ACCESS_AUD: "bogo-local-test",
-			},
-		}),
-	);
 	let child: ChildProcess | undefined;
 	let output = "";
 	let stopped = false;
 	let initialized = false;
-	const args = ["--config", config, "--local", "--persist-to", persist];
-	function command(commandArgs: string[]): string {
-		const result = spawnSync(wrangler, [...commandArgs, ...args], {
-			cwd: directory,
-			env,
+
+	function runCf(commandArgs: string[]): string {
+		const result = spawnSync(cfBin, commandArgs, {
+			cwd: workerDir,
+			env: {
+				...env,
+				BOGO_PERSIST_STATE: persist,
+				...(entrypoint ? { BOGO_TEST_ENTRYPOINT: entrypoint } : {}),
+			},
+			stdio: ["ignore", "pipe", "pipe"],
 			encoding: "utf8",
 		});
 		if (result.error || result.status !== 0) {
 			throw new Error(
-				`Test Wrangler failed: ${result.error ?? result.status}\n${result.stdout}\n${result.stderr}`,
+				`Test cf failed: ${result.error ?? result.status}\n${result.stdout}\n${result.stderr}`,
 			);
 		}
 		return result.stdout;
 	}
-	function assertMarker() {
-		const result = JSON.parse(
-			command([
-				"d1",
-				"execute",
-				"bogo",
-				"--command",
-				"SELECT value FROM _test_marker WHERE key='env'",
-				"--json",
-			]),
-		) as { results: { value: string }[] }[];
-		if (result[0]?.results[0]?.value !== "test") throw new Error("Test database marker mismatch");
-	}
+
 	async function stop() {
 		if (stopped) return;
 		stopped = true;
@@ -134,34 +139,64 @@ export function createTestWorker() {
 			await exited;
 		}
 		if (!initialized) return;
-		assertMarker();
-		if (readFileSync(config, "utf8").includes('"name":"bogo-test"')) {
-			rmSync(directory, { recursive: true });
-		}
+		assertTestMarker(persist);
+		rmSync(directory, { recursive: true });
 	}
+
 	return {
 		directory,
-		config,
 		persist,
 		env,
+		setEntrypoint(nextEntrypoint: string) {
+			entrypoint = nextEntrypoint;
+		},
 		async start(port: number) {
 			try {
-				command(["d1", "migrations", "apply", "bogo"]);
-				command([
+				runCf([
 					"d1",
-					"execute",
-					"bogo",
-					"--command",
-					"CREATE TABLE _test_marker (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO _test_marker VALUES ('env','test')",
+					"migrations",
+					"apply",
+					TEST_D1_ID,
+					"--mode",
+					"test",
+					"--local",
+					"--persist-to",
+					persist,
 				]);
-				assertMarker();
+				const db = new DatabaseSync(findLocalD1Sqlite(persist));
+				try {
+					db.exec(
+						"CREATE TABLE _test_marker (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO _test_marker VALUES ('env','test')",
+					);
+				} finally {
+					db.close();
+				}
+				assertTestMarker(persist);
 				initialized = true;
-				child = spawn(wrangler, ["dev", "--port", String(port), ...args], {
-					cwd: directory,
-					env,
-					detached: true,
-					stdio: ["ignore", "pipe", "pipe"],
-				});
+				child = spawn(
+					cfBin,
+					[
+						"dev",
+						"--mode",
+						"test",
+						"--",
+						"--host",
+						"127.0.0.1",
+						"--port",
+						String(port),
+						"--strictPort",
+					],
+					{
+						cwd: workerDir,
+						env: {
+							...env,
+							BOGO_PERSIST_STATE: persist,
+							...(entrypoint ? { BOGO_TEST_ENTRYPOINT: entrypoint } : {}),
+						},
+						detached: true,
+						stdio: ["ignore", "pipe", "pipe"],
+					},
+				);
 				for (const stream of [child.stdout, child.stderr]) {
 					stream?.on("data", (data) => {
 						output = `${output}${String(data)}`.slice(-20_000);
@@ -177,8 +212,7 @@ export function createTestWorker() {
 			}
 		},
 		execute(sql: string) {
-			assertMarker();
-			return command(["d1", "execute", "bogo", "--command", sql]);
+			execTestDatabase(persist, sql);
 		},
 		stop,
 	};
