@@ -1,10 +1,31 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
+
+interface SqliteDb {
+	prepare(sql: string): { get(): unknown };
+	exec(sql: string): void;
+	close(): void;
+}
+
+const require = createRequire(import.meta.url);
+
+function openSqlite(path: string): SqliteDb {
+	if ("Bun" in globalThis) {
+		const { Database } = require("bun:sqlite") as {
+			Database: new (file: string) => SqliteDb;
+		};
+		return new Database(path);
+	}
+	const { DatabaseSync } = require("node:sqlite") as {
+		DatabaseSync: new (file: string) => SqliteDb;
+	};
+	return new DatabaseSync(path);
+}
 
 const root = resolve(import.meta.dirname, "../..");
 const workerDir = join(root, "packages/worker");
@@ -37,7 +58,7 @@ export function findLocalD1Sqlite(persistDir: string): string {
 }
 
 export function assertTestMarker(persistDir: string): void {
-	const db = new DatabaseSync(findLocalD1Sqlite(persistDir));
+	const db = openSqlite(findLocalD1Sqlite(persistDir));
 	try {
 		const row = db.prepare("SELECT value FROM _test_marker WHERE key='env'").get() as
 			| { value?: string }
@@ -52,7 +73,7 @@ export function assertTestMarker(persistDir: string): void {
 
 export function execTestDatabase(persistDir: string, sql: string): void {
 	assertTestMarker(persistDir);
-	const db = new DatabaseSync(findLocalD1Sqlite(persistDir));
+	const db = openSqlite(findLocalD1Sqlite(persistDir));
 	try {
 		db.exec(sql);
 	} finally {
@@ -163,7 +184,7 @@ export function createTestWorker() {
 					"--persist-to",
 					persist,
 				]);
-				const db = new DatabaseSync(findLocalD1Sqlite(persist));
+				const db = openSqlite(findLocalD1Sqlite(persist));
 				try {
 					db.exec(
 						"CREATE TABLE _test_marker (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO _test_marker VALUES ('env','test')",
