@@ -72,6 +72,7 @@ describe("person routes", () => {
 				dottedManagerId: null,
 				avatarUrl: null,
 				isRoot: true,
+				isStarred: false,
 				sortOrder: 0,
 				createdAt: "2026-01-01T00:00:00Z",
 				updatedAt: "2026-01-01T00:00:00Z",
@@ -420,6 +421,66 @@ describe("person routes", () => {
 			});
 			expect(clearRes.status).toBe(200);
 			expect((await clearRes.json()).data.avatarUrl).toBeNull();
+		});
+
+		it("updates isStarred (star and unstar)", async () => {
+			const starDb = createSequenceD1([
+				{ type: "first", value: { id: "p-1" } },
+				{ type: "run", value: { success: true, meta: { changes: 1 } } },
+				{
+					type: "first",
+					value: {
+						id: "p-1",
+						workspace_id: WID,
+						name: "Dev",
+						title: "",
+						manager_id: "p-0",
+						dotted_manager_id: null,
+						avatar_url: null,
+						is_root: 0,
+						is_starred: 1,
+						sort_order: 0,
+						created_at: "2026-01-01T00:00:00Z",
+						updated_at: "2026-05-24T00:00:00Z",
+					},
+				},
+			]).db;
+
+			const starRes = await app.fetch(makeRequest("PUT", `${BASE}/p-1`, { isStarred: true }), {
+				DB: starDb,
+				ENVIRONMENT: "test",
+			});
+			expect(starRes.status).toBe(200);
+			expect((await starRes.json()).data.isStarred).toBe(true);
+
+			const unstarDb = createSequenceD1([
+				{ type: "first", value: { id: "p-1" } },
+				{ type: "run", value: { success: true, meta: { changes: 1 } } },
+				{
+					type: "first",
+					value: {
+						id: "p-1",
+						workspace_id: WID,
+						name: "Dev",
+						title: "",
+						manager_id: "p-0",
+						dotted_manager_id: null,
+						avatar_url: null,
+						is_root: 0,
+						is_starred: 0,
+						sort_order: 0,
+						created_at: "2026-01-01T00:00:00Z",
+						updated_at: "2026-05-24T00:00:00Z",
+					},
+				},
+			]).db;
+
+			const unstarRes = await app.fetch(makeRequest("PUT", `${BASE}/p-1`, { isStarred: false }), {
+				DB: unstarDb,
+				ENVIRONMENT: "test",
+			});
+			expect(unstarRes.status).toBe(200);
+			expect((await unstarRes.json()).data.isStarred).toBe(false);
 		});
 	});
 

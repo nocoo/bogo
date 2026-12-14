@@ -148,6 +148,7 @@ describe("sidebar workspace data boundary cases", () => {
 			manager,
 			dotted,
 			null,
+			0,
 			expect.any(String),
 			expect.any(String),
 		);

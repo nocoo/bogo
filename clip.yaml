@@ -97,6 +97,7 @@ endpoints:
         title: { type: string }
         dottedManagerId: { type: string }
         avatarUrl: { type: string }
+        isStarred: { type: boolean }
 
   - name: persons-update
     method: PUT
@@ -111,6 +112,7 @@ endpoints:
         title: { type: string }
         dottedManagerId: { type: string }
         avatarUrl: { type: string }
+        isStarred: { type: boolean }
 
   - name: persons-move
     method: PUT

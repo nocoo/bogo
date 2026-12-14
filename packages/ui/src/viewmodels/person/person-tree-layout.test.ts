@@ -1,6 +1,14 @@
 import type { Person } from "@bogo/shared";
 import { describe, expect, it } from "vitest";
-import { computeTreeLayout, findDropTarget, wouldCreateCycle } from "./person-tree-layout.js";
+import {
+	computeCollapseAllIds,
+	computeTreeLayout,
+	computeVisiblePersons,
+	countDescendants,
+	findDropTarget,
+	getProtectedAncestorIds,
+	wouldCreateCycle,
+} from "./person-tree-layout.js";
 
 const ROOT: Person = {
 	id: "p-root",
@@ -158,5 +166,69 @@ describe("wouldCreateCycle", () => {
 			managerId: "p-root",
 		};
 		expect(wouldCreateCycle("p-alice", "p-charlie", [ROOT, ALICE, BOB, charlie])).toBe(false);
+	});
+});
+
+describe("tree collapse and starred path preservation", () => {
+	const CAROL: Person = {
+		...ALICE,
+		id: "p-carol",
+		name: "Carol",
+		managerId: "p-root",
+	};
+	const DAVE: Person = {
+		...ALICE,
+		id: "p-dave",
+		name: "Dave",
+		managerId: "p-carol",
+	};
+	const STARRED_BOB: Person = {
+		...BOB,
+		isStarred: true,
+	};
+	const EVE: Person = {
+		...ALICE,
+		id: "p-eve",
+		name: "Eve",
+		managerId: "p-bob",
+	};
+
+	it("counts recursive descendants for each person", () => {
+		const counts = countDescendants([ROOT, ALICE, STARRED_BOB, EVE, CAROL, DAVE]);
+		expect(counts.get("p-root")).toBe(5);
+		expect(counts.get("p-alice")).toBe(2);
+		expect(counts.get("p-bob")).toBe(1);
+		expect(counts.get("p-carol")).toBe(1);
+		expect(counts.get("p-dave")).toBe(0);
+	});
+
+	it("protects ancestors of starred people when collapseStarred is false", () => {
+		const org = [ROOT, ALICE, STARRED_BOB, EVE, CAROL, DAVE];
+		const protectedIds = getProtectedAncestorIds(org);
+		expect(protectedIds).toEqual(new Set(["p-root", "p-alice"]));
+
+		const collapsed = computeCollapseAllIds(org, false);
+		expect(collapsed).toEqual(new Set(["p-bob", "p-carol"]));
+
+		const visible = computeVisiblePersons(org, collapsed).map((p) => p.id);
+		expect(visible).toEqual(["p-root", "p-alice", "p-bob", "p-carol"]);
+	});
+
+	it("collapses every parent including starred ancestors when collapseStarred is true", () => {
+		const org = [ROOT, ALICE, STARRED_BOB, EVE, CAROL, DAVE];
+		const collapsed = computeCollapseAllIds(org, true);
+		expect(collapsed).toEqual(new Set(["p-root", "p-alice", "p-bob", "p-carol"]));
+		expect(computeVisiblePersons(org, collapsed).map((p) => p.id)).toEqual(["p-root"]);
+	});
+
+	it("omits hidden descendants and dangling dotted edges from layout", () => {
+		const org = [ROOT, ALICE, BOB];
+		const { nodes, edges } = computeTreeLayout(org, undefined, {
+			collapsedIds: new Set(["p-alice"]),
+		});
+		expect(nodes.map((n) => n.id)).toEqual(["p-root", "p-alice"]);
+		expect(nodes.find((n) => n.id === "p-alice")?.data.isCollapsed).toBe(true);
+		expect(nodes.find((n) => n.id === "p-alice")?.data.descendantCount).toBe(1);
+		expect(edges.map((e) => e.id)).toEqual(["e-p-root-p-alice"]);
 	});
 });

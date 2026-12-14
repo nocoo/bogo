@@ -6,6 +6,7 @@ export const createPersonSchema = z.object({
 	managerId: z.string().uuid().nullable(),
 	dottedManagerId: z.string().uuid().nullable().optional(),
 	avatarUrl: z.string().max(2048).nullable().optional(),
+	isStarred: z.boolean().optional(),
 });
 
 export const updatePersonSchema = z.object({
@@ -13,6 +14,7 @@ export const updatePersonSchema = z.object({
 	title: z.string().max(200).optional(),
 	dottedManagerId: z.string().uuid().nullable().optional(),
 	avatarUrl: z.string().max(2048).nullable().optional(),
+	isStarred: z.boolean().optional(),
 });
 
 export const movePersonSchema = z.object({
@@ -34,6 +36,7 @@ export interface Person {
 	dottedManagerId: string | null;
 	avatarUrl: string | null;
 	isRoot: boolean;
+	isStarred?: boolean;
 	sortOrder: number;
 	createdAt: string;
 	updatedAt: string;

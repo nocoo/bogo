@@ -304,3 +304,126 @@ test("document editor anchors back button left of title, shows skeleton, and fil
 	await expect(page.locator('[data-slot="markdown-pane"]')).toBeVisible();
 	await expect(page.locator('[data-slot="preview-pane"]')).toBeHidden();
 });
+
+test("people chart supports one-click star, node collapse, keyboard shortcuts, and starred-path option", async ({
+	page,
+}) => {
+	const peopleState = [
+		{
+			id: "p-root",
+			workspaceId: "layout-workspace",
+			name: "Wei Chen",
+			title: "CEO",
+			avatarUrl: null,
+			managerId: null,
+			dottedManagerId: null,
+			isRoot: true,
+			isStarred: false,
+			tags: [],
+			createdAt: "2026-09-10T08:00:00Z",
+			updatedAt: "2026-09-10T08:00:00Z",
+		},
+		{
+			id: "p-eng",
+			workspaceId: "layout-workspace",
+			name: "Mina Park",
+			title: "VP Engineering",
+			avatarUrl: null,
+			managerId: "p-root",
+			dottedManagerId: null,
+			isRoot: false,
+			isStarred: false,
+			tags: [],
+			createdAt: "2026-09-10T08:00:00Z",
+			updatedAt: "2026-09-10T08:00:00Z",
+		},
+		{
+			id: "p-star",
+			workspaceId: "layout-workspace",
+			name: "Aiko Tanaka",
+			title: "Staff Engineer",
+			avatarUrl: null,
+			managerId: "p-eng",
+			dottedManagerId: null,
+			isRoot: false,
+			isStarred: false,
+			tags: [],
+			createdAt: "2026-09-10T08:00:00Z",
+			updatedAt: "2026-09-10T08:00:00Z",
+		},
+		{
+			id: "p-prod",
+			workspaceId: "layout-workspace",
+			name: "Lina Rossi",
+			title: "VP Product",
+			avatarUrl: null,
+			managerId: "p-root",
+			dottedManagerId: null,
+			isRoot: false,
+			isStarred: false,
+			tags: [],
+			createdAt: "2026-09-10T08:00:00Z",
+			updatedAt: "2026-09-10T08:00:00Z",
+		},
+		{
+			id: "p-pm",
+			workspaceId: "layout-workspace",
+			name: "Harper Quinn",
+			title: "Product Manager",
+			avatarUrl: null,
+			managerId: "p-prod",
+			dottedManagerId: null,
+			isRoot: false,
+			isStarred: false,
+			tags: [],
+			createdAt: "2026-09-10T08:00:00Z",
+			updatedAt: "2026-09-10T08:00:00Z",
+		},
+	];
+
+	await page.route("**/api/w/layout-workspace/persons**", async (route) => {
+		const req = route.request();
+		const url = new URL(req.url());
+		if (req.method() === "PUT" && url.pathname.endsWith("/p-star")) {
+			const body = req.postDataJSON() as { isStarred?: boolean };
+			const target = peopleState.find((p) => p.id === "p-star");
+			if (target && body.isStarred !== undefined) {
+				target.isStarred = body.isStarred;
+			}
+			await route.fulfill({ json: { data: target } });
+			return;
+		}
+		if (url.pathname === "/api/w/layout-workspace/persons") {
+			await route.fulfill({ json: { data: peopleState } });
+			return;
+		}
+		await route.fulfill({ json: { data: [] } });
+	});
+
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto("/people");
+	await expect(page.getByText("Aiko Tanaka", { exact: true })).toBeVisible();
+	await expect(page.getByText("Harper Quinn", { exact: true })).toBeVisible();
+
+	// One-click star Aiko Tanaka without opening edit panel
+	await page.getByRole("button", { name: "Star Aiko Tanaka" }).click({ force: true });
+	await expect(page.getByRole("button", { name: "Unstar Aiko Tanaka" })).toBeVisible();
+	await expect(page.locator('[data-slot="edit-person-panel"]')).toBeHidden();
+
+	// Press C (Collapse all) with default unchecked "Collapse starred":
+	// Aiko Tanaka stays visible while unstarred Product report Harper Quinn collapses
+	await page.keyboard.press("c");
+	await expect(page.getByText("Aiko Tanaka", { exact: true })).toBeVisible();
+	await expect(page.getByText("Harper Quinn", { exact: true })).toBeHidden();
+
+	// Check "Collapse starred" and press C: collapses everything into Wei Chen
+	await page.getByRole("checkbox", { name: "Collapse starred" }).click();
+	await page.keyboard.press("c");
+	await expect(page.getByText("Wei Chen", { exact: true })).toBeVisible();
+	await expect(page.getByText("Aiko Tanaka", { exact: true })).toBeHidden();
+
+	// Press E (Expand all): restores every node
+	await page.keyboard.press("e");
+	await expect(page.getByText("Aiko Tanaka", { exact: true })).toBeVisible();
+	await expect(page.getByText("Harper Quinn", { exact: true })).toBeVisible();
+});

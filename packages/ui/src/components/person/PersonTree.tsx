@@ -1,4 +1,4 @@
-import { Button, LayerCard } from "@nocoo/basalt";
+import { Button, Checkbox, Kbd, LayerCard } from "@nocoo/basalt";
 import { Banner } from "@nocoo/basalt/components/banner";
 import { useTheme } from "@nocoo/basalt/providers/theme";
 import { useQuery } from "@tanstack/react-query";
@@ -17,8 +17,8 @@ import { useAllFieldValues, useFieldValues } from "@/viewmodels/field/use-field-
 import type { ChartFieldRow } from "@/viewmodels/person/person-tree-layout.js";
 import { usePersonTree } from "@/viewmodels/person/use-person-tree.js";
 import "@xyflow/react/dist/style.css";
-import { Loader2, Plus, X } from "@nocoo/basalt/icons";
-import { useCallback, useMemo, useState } from "react";
+import { Loader2, Maximize2, Minimize2, Plus, Star, X } from "@nocoo/basalt/icons";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { CreatePersonDialog, EmptyPersonState } from "./CreatePersonDialog.js";
 import { EditPersonPanel } from "./EditPersonPanel.js";
@@ -86,9 +86,53 @@ function PersonTreeInner() {
 	}, [chartDefs, persons, allValuesVm.valuesByPerson]);
 
 	const vm = usePersonTree(chartFieldsByPerson);
-	const { screenToFlowPosition } = useReactFlow();
+	const { screenToFlowPosition, fitView } = useReactFlow();
 	const [showCreate, setShowCreate] = useState(false);
 	const fieldValuesVm = useFieldValues(vm.selectedPersonId ?? "");
+
+	const scheduleFitView = useCallback(() => {
+		requestAnimationFrame(() => {
+			void fitView({ duration: 200, padding: 0.2 });
+		});
+	}, [fitView]);
+
+	const handleExpandAll = useCallback(() => {
+		vm.expandAll();
+		scheduleFitView();
+	}, [vm, scheduleFitView]);
+
+	const handleCollapseAll = useCallback(() => {
+		vm.collapseAll();
+		scheduleFitView();
+	}, [vm, scheduleFitView]);
+
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.metaKey || event.ctrlKey || event.altKey || event.repeat || showCreate) {
+				return;
+			}
+			const target = event.target as HTMLElement | null;
+			if (
+				target &&
+				(target.tagName === "INPUT" ||
+					target.tagName === "TEXTAREA" ||
+					target.tagName === "SELECT" ||
+					target.isContentEditable)
+			) {
+				return;
+			}
+			const key = event.key.toLowerCase();
+			if (key === "e") {
+				event.preventDefault();
+				handleExpandAll();
+			} else if (key === "c") {
+				event.preventDefault();
+				handleCollapseAll();
+			}
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [showCreate, handleExpandAll, handleCollapseAll]);
 
 	const handleNodeClick = useCallback(
 		(_: React.MouseEvent, node: { id: string }) => {
@@ -197,15 +241,65 @@ function PersonTreeInner() {
 				<Controls showInteractive={false} />
 			</ReactFlow>
 
-			<div className="absolute top-4 left-4 z-10 flex items-center gap-2">
-				<Button onClick={() => setShowCreate(true)} variant="outline" aria-label="Add person">
+			<div className="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center gap-2 pointer-events-none">
+				<Button
+					onClick={() => setShowCreate(true)}
+					variant="outline"
+					aria-label="Add person"
+					className="pointer-events-auto"
+				>
 					<Plus className="h-4 w-4" />
 					Add
 				</Button>
+				{vm.hasCollapsibleNodes && (
+					<>
+						<Button
+							onClick={handleExpandAll}
+							variant="outline"
+							disabled={!vm.hasCollapsedNodes}
+							aria-label="Expand all nodes"
+							title="Expand all (E)"
+							className="pointer-events-auto"
+						>
+							<Maximize2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+							<span className="hidden sm:inline">Expand</span>
+							<Kbd className="hidden md:inline-flex">E</Kbd>
+						</Button>
+						<Button
+							onClick={handleCollapseAll}
+							variant="outline"
+							aria-label="Collapse all nodes"
+							title="Collapse all (C)"
+							className="pointer-events-auto"
+						>
+							<Minimize2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+							<span className="hidden sm:inline">Collapse</span>
+							<Kbd className="hidden md:inline-flex">C</Kbd>
+						</Button>
+						<label
+							htmlFor="collapse-starred-toggle"
+							className="pointer-events-auto inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-basalt-widget border border-basalt-border bg-basalt-control px-2.5 text-basalt-xs text-basalt-muted-foreground shadow-basalt-control transition-colors hover:text-basalt-foreground select-none"
+							title="When unchecked, Collapse All keeps starred people and their ancestors expanded"
+						>
+							<Checkbox
+								id="collapse-starred-toggle"
+								checked={vm.collapseStarred}
+								onCheckedChange={(checked) => vm.setCollapseStarred(checked === true)}
+								aria-label="Collapse starred"
+							/>
+							<Star
+								className="h-3 w-3 shrink-0 fill-amber-400 text-amber-500 dark:text-amber-400"
+								strokeWidth={1.75}
+								aria-hidden="true"
+							/>
+							<span>Collapse starred</span>
+						</label>
+					</>
+				)}
 				<div
 					role="note"
 					aria-label="Reporting line legend"
-					className="hidden sm:flex items-center gap-3 rounded-basalt-widget border border-basalt-border bg-basalt-control px-2.5 py-1.5 text-basalt-xs text-basalt-muted-foreground shadow-basalt-control"
+					className="pointer-events-auto hidden md:flex items-center gap-3 rounded-basalt-widget border border-basalt-border bg-basalt-control px-2.5 py-1.5 text-basalt-xs text-basalt-muted-foreground shadow-basalt-control"
 				>
 					<span className="inline-flex items-center gap-1.5">
 						<span className="h-0.5 w-4 rounded-full bg-basalt-chart-8" aria-hidden="true" />

@@ -48,6 +48,9 @@ describe("northwind-labs seed sql", () => {
 			expect(sql).toContain(title);
 		}
 		expect(sql).toContain("dotted_manager_id");
+		expect(sql).toContain("is_starred");
+		expect(sql).toContain("Nadia Mansour");
+		expect(sql).toContain("Chloe Bennett");
 		expect(sql).toContain("00000000-0000-4000-a000-000000000103");
 		expect(sql).toContain("'Engineering'");
 		expect(sql).toContain("All People");

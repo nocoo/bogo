@@ -231,4 +231,61 @@ describe("usePersonTree", () => {
 			expect(mockFetch).toHaveBeenCalledTimes(1);
 		});
 	});
+
+	describe("collapse and starring", () => {
+		it("toggles single-node collapse, expands all, and respects collapseStarred on collapseAll", async () => {
+			const STARRED_BOB = { ...BOB, managerId: "p-alice", isStarred: true };
+			const CAROL = { ...BOB, id: "p-carol", name: "Carol", managerId: "p-root", isStarred: false };
+			const DAVE = { ...BOB, id: "p-dave", name: "Dave", managerId: "p-carol", isStarred: false };
+			mockFetch.mockResolvedValue(ok([ROOT, ALICE, STARRED_BOB, CAROL, DAVE]));
+
+			const { result } = renderHook(() => useWithWorkspace(), { wrapper: createWrapper() });
+			act(() => result.current.ctx.switchWorkspace(WS));
+			await waitFor(() => expect(result.current.vm.isLoading).toBe(false));
+
+			expect(result.current.vm.nodes).toHaveLength(5);
+			expect(result.current.vm.starredCount).toBe(1);
+
+			// Default collapseStarred=false keeps ROOT -> ALICE -> STARRED_BOB visible, collapses CAROL
+			act(() => result.current.vm.collapseAll());
+			expect(result.current.vm.nodes.map((n) => n.id)).toEqual([
+				"p-root",
+				"p-alice",
+				"p-bob",
+				"p-carol",
+			]);
+
+			// Enabling collapseStarred collapses down to ROOT
+			act(() => result.current.vm.setCollapseStarred(true));
+			act(() => result.current.vm.collapseAll());
+			expect(result.current.vm.nodes.map((n) => n.id)).toEqual(["p-root"]);
+
+			// Expand all restores all 5 nodes
+			act(() => result.current.vm.expandAll());
+			expect(result.current.vm.nodes).toHaveLength(5);
+
+			// Toggle single node collapses its subtree and clears hidden selection
+			act(() => result.current.vm.selectPerson("p-dave"));
+			expect(result.current.vm.selectedPersonId).toBe("p-dave");
+			act(() => result.current.vm.toggleCollapse("p-carol"));
+			expect(result.current.vm.nodes.map((n) => n.id)).not.toContain("p-dave");
+			expect(result.current.vm.selectedPersonId).toBeNull();
+			act(() => result.current.vm.toggleCollapse("p-carol"));
+			expect(result.current.vm.nodes.map((n) => n.id)).toContain("p-dave");
+		});
+
+		it("toggles star via update mutation", async () => {
+			mockFetch.mockResolvedValue(ok([ROOT, ALICE]));
+			const { result } = renderHook(() => useWithWorkspace(), { wrapper: createWrapper() });
+			act(() => result.current.ctx.switchWorkspace(WS));
+			await waitFor(() => expect(result.current.vm.isLoading).toBe(false));
+
+			mockFetch.mockResolvedValue(ok({ ...ALICE, isStarred: true }));
+			act(() => result.current.vm.toggleStar("p-alice", true));
+
+			await waitFor(() =>
+				expect(result.current.vm.persons.find((p) => p.id === "p-alice")?.isStarred).toBe(true),
+			);
+		});
+	});
 });
