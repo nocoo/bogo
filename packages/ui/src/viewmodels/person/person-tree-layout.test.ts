@@ -73,6 +73,8 @@ describe("computeTreeLayout", () => {
 			id: "e-p-root-p-alice",
 			source: "p-root",
 			target: "p-alice",
+			type: "smoothstep",
+			className: "person-edge-direct",
 		});
 	});
 
@@ -83,7 +85,8 @@ describe("computeTreeLayout", () => {
 			id: "d-p-root-p-bob",
 			source: "p-root",
 			target: "p-bob",
-			style: { strokeDasharray: "5 5", opacity: 0.6 },
+			className: "person-edge-dotted",
+			style: { strokeDasharray: "6 4" },
 		});
 	});
 

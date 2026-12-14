@@ -6,17 +6,16 @@
 // given name always renders with the same color.
 // ---------------------------------------------------------------------------
 
-/** 8-color avatar palette. Material/OpenColor-inspired, saturated enough to
- * read against the dark theme but not so vivid they fight Bogo's deep blue. */
+/** 8-color matte avatar palette tuned for Basalt light/dark surfaces with WCAG AA white ink. */
 const AVATAR_PALETTE: readonly { bg: string; fg: string }[] = [
-	{ bg: "#ef4444", fg: "#ffffff" }, // red
-	{ bg: "#f97316", fg: "#ffffff" }, // orange
-	{ bg: "#f59e0b", fg: "#1f2937" }, // amber  (dark fg for legibility)
-	{ bg: "#10b981", fg: "#ffffff" }, // emerald
-	{ bg: "#14b8a6", fg: "#ffffff" }, // teal
-	{ bg: "#3b82f6", fg: "#ffffff" }, // blue
-	{ bg: "#8b5cf6", fg: "#ffffff" }, // violet
-	{ bg: "#ec4899", fg: "#ffffff" }, // pink
+	{ bg: "#525fe1", fg: "#ffffff" }, // indigo
+	{ bg: "#2b7cb3", fg: "#ffffff" }, // cerulean
+	{ bg: "#25857e", fg: "#ffffff" }, // bondi teal
+	{ bg: "#3d8356", fg: "#ffffff" }, // sage
+	{ bg: "#a86516", fg: "#ffffff" }, // ochre
+	{ bg: "#c85240", fg: "#ffffff" }, // terracotta
+	{ bg: "#b94970", fg: "#ffffff" }, // berry rose
+	{ bg: "#7a59ad", fg: "#ffffff" }, // plum
 ] as const;
 
 /**

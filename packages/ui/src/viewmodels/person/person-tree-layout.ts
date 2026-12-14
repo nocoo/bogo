@@ -78,6 +78,8 @@ export function computeTreeLayout(
 				id: `e-${p.managerId}-${p.id}`,
 				source: p.managerId,
 				target: p.id,
+				type: "smoothstep",
+				className: "person-edge-direct",
 			});
 		}
 		if (p.dottedManagerId) {
@@ -85,7 +87,8 @@ export function computeTreeLayout(
 				id: `d-${p.dottedManagerId}-${p.id}`,
 				source: p.dottedManagerId,
 				target: p.id,
-				style: { strokeDasharray: "5 5", opacity: 0.6 },
+				className: "person-edge-dotted",
+				style: { strokeDasharray: "6 4" },
 			});
 		}
 	}

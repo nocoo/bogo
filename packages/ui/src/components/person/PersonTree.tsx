@@ -1,4 +1,5 @@
 import { Button, LayerCard } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
 import { useTheme } from "@nocoo/basalt/providers/theme";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -16,8 +17,9 @@ import { useAllFieldValues, useFieldValues } from "@/viewmodels/field/use-field-
 import type { ChartFieldRow } from "@/viewmodels/person/person-tree-layout.js";
 import { usePersonTree } from "@/viewmodels/person/use-person-tree.js";
 import "@xyflow/react/dist/style.css";
-import { AlertCircle, Loader2, Plus } from "@nocoo/basalt/icons";
+import { Loader2, Plus, X } from "@nocoo/basalt/icons";
 import { useCallback, useMemo, useState } from "react";
+import { cn } from "@/lib/utils";
 import { CreatePersonDialog, EmptyPersonState } from "./CreatePersonDialog.js";
 import { EditPersonPanel } from "./EditPersonPanel.js";
 import { PersonDocTimeline } from "./PersonDocTimeline.js";
@@ -124,6 +126,25 @@ function PersonTreeInner() {
 		[vm.persons, vm.selectedPersonId],
 	);
 
+	const displayEdges = useMemo(() => {
+		if (!vm.selectedPersonId) {
+			return vm.edges;
+		}
+		return vm.edges.map((edge) => {
+			const connected = edge.source === vm.selectedPersonId || edge.target === vm.selectedPersonId;
+			return {
+				...edge,
+				zIndex: connected ? 1 : 0,
+				className: cn(edge.className, connected ? "person-edge-active" : "person-edge-dimmed"),
+			};
+		});
+	}, [vm.edges, vm.selectedPersonId]);
+
+	const hasDottedEdges = useMemo(
+		() => vm.edges.some((edge) => edge.id.startsWith("d-")),
+		[vm.edges],
+	);
+
 	if (!workspaceId) {
 		return (
 			<div className="flex items-center justify-center h-full min-h-[400px]">
@@ -142,10 +163,13 @@ function PersonTreeInner() {
 
 	if (vm.error) {
 		return (
-			<div className="flex flex-col items-center justify-center h-full min-h-[400px] text-center">
-				<AlertCircle className="h-8 w-8 text-basalt-danger" strokeWidth={1.5} />
-				<p className="mt-2 text-sm text-basalt-danger">Failed to load people</p>
-				<p className="mt-1 text-xs text-basalt-muted-foreground">{vm.error.message}</p>
+			<div className="p-4">
+				<Banner
+					tone="danger"
+					role="alert"
+					title="Failed to load people"
+					description={vm.error.message}
+				/>
 			</div>
 		);
 	}
@@ -159,7 +183,7 @@ function PersonTreeInner() {
 			<ReactFlow
 				forceColorMode={theme === "system" ? undefined : theme}
 				nodes={vm.nodes}
-				edges={vm.edges}
+				edges={displayEdges}
 				nodeTypes={nodeTypes}
 				onNodeClick={handleNodeClick}
 				onPaneClick={handlePaneClick}
@@ -173,16 +197,30 @@ function PersonTreeInner() {
 				<Controls showInteractive={false} />
 			</ReactFlow>
 
-			<div className="absolute top-3 left-3 z-10">
-				<Button
-					onClick={() => setShowCreate(true)}
-					variant="outline"
-					className="shadow-sm"
-					aria-label="Add person"
-				>
-					<Plus className="h-4 w-4" strokeWidth={1.5} />
+			<div className="absolute top-3 left-3 z-10 flex items-center gap-2">
+				<Button onClick={() => setShowCreate(true)} variant="outline" aria-label="Add person">
+					<Plus className="h-4 w-4" />
 					Add
 				</Button>
+				<div
+					role="note"
+					aria-label="Reporting line legend"
+					className="hidden sm:flex items-center gap-3 rounded-basalt-widget border border-basalt-border bg-basalt-control px-2.5 py-1.5 text-basalt-xs text-basalt-muted-foreground shadow-basalt-control"
+				>
+					<span className="inline-flex items-center gap-1.5">
+						<span className="h-0.5 w-4 rounded-full bg-basalt-chart-8" aria-hidden="true" />
+						Direct
+					</span>
+					{hasDottedEdges && (
+						<span className="inline-flex items-center gap-1.5">
+							<span
+								className="w-4 border-t-2 border-dashed border-basalt-chart-3"
+								aria-hidden="true"
+							/>
+							Dotted
+						</span>
+					)}
+				</div>
 			</div>
 
 			{showCreate && (
@@ -215,19 +253,21 @@ function PersonTreeInner() {
 
 			{vm.dropError && (
 				<div className="absolute bottom-3 left-3 right-3 z-10">
-					<div className="rounded-lg bg-basalt-destructive/10 px-4 py-2 flex items-center justify-between">
-						<p className="text-xs text-basalt-danger">{vm.dropError}</p>
-						<button
-							type="button"
-							onClick={() => {
-								vm.clearDropError();
-							}}
-							className="text-basalt-danger hover:text-basalt-danger/80 ml-2"
-							aria-label="Dismiss error"
-						>
-							<AlertCircle className="h-3.5 w-3.5" />
-						</button>
-					</div>
+					<Banner
+						tone="danger"
+						size="sm"
+						role="alert"
+						description={vm.dropError}
+						action={
+							<Banner.Action
+								variant="ghost"
+								onClick={() => vm.clearDropError()}
+								aria-label="Dismiss error"
+							>
+								<X className="size-basalt-icon-sm" />
+							</Banner.Action>
+						}
+					/>
 				</div>
 			)}
 		</LayerCard>

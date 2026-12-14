@@ -1,5 +1,7 @@
 import { LayerCard } from "@nocoo/basalt";
+import { Empty } from "@nocoo/basalt/components/empty";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
+import { Network } from "@nocoo/basalt/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -33,13 +35,18 @@ export function PeoplePage() {
 			{selectedTags.length > 0 ? (
 				<div className="flex-1 overflow-y-auto pb-4">
 					{(filteredPersons ?? []).length === 0 ? (
-						<p className="text-sm text-basalt-muted-foreground py-8 text-center">
-							No people match the selected tags.
-						</p>
+						<Empty
+							icon={<Network />}
+							title="No matching people"
+							description="No people match the selected tags."
+						/>
 					) : (
 						<div className="space-y-2">
 							{(filteredPersons ?? []).map((person) => (
-								<LayerCard key={person.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+								<LayerCard
+									key={person.id}
+									className="flex flex-wrap items-center gap-3 px-4 py-3 transition-shadow hover:ring-1 hover:ring-basalt-link/40"
+								>
 									<PersonHover personId={person.id}>
 										<Link
 											to={`/people/${person.id}`}
