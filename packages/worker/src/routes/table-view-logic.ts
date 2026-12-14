@@ -55,15 +55,7 @@ export function isSortableResolved(col: ResolvedColumn): boolean {
 }
 
 type ColumnFilterKind =
-	| "text"
-	| "number"
-	| "date"
-	| "date-day"
-	| "boolean"
-	| "select"
-	| "person-ref"
-	| "tags"
-	| "none";
+	"text" | "number" | "date" | "date-day" | "boolean" | "select" | "person-ref" | "tags" | "none";
 
 export function filterKindOf(col: ResolvedColumn): ColumnFilterKind {
 	if (col.status === "stale") return "none";
