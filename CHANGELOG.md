@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.1.0 — 2026-12-14
+
+### Highlights
+
+- **People starring & collapsible org tree**: Added persisted `isStarred` support (D1 migration `0010_persons_starred.sql`, Worker API, shared schema, and `clip.yaml`), one-click star toggles on org chart nodes, per-node subtree collapse/expand with hidden descendant count badges, `E` / `C` keyboard shortcuts for Expand All / Collapse All, and a `Collapse starred` toggle (unchecked by default so starred people and their ancestor paths remain visible on Collapse All).
+- **Documents list & reader/editor polish**: Anchored the back button to the top-left of the document title, added geometry-matched `<Skeleton>` loading states across Documents list, document editor, associated people, and version diffs, made desktop Markdown/Preview/Details panes fill 100% of `ContentIsland` height, added `Split / Read / Write` view modes, a collapsible Details panel, `⌘S / Ctrl+S` save shortcut, inline list search, sorting, and unified high-density rows.
+
+### Fixes
+
+- Fixed People org chart floating detail cards (`EditPersonPanel` and `PersonDocTimeline`) having their `shadow-basalt-floating` and outer ring clipped on all four sides by an unpadded `overflow-y-auto` wrapper.
+
 ## v1.0.0 — 2026-12-14
 
 ### Highlights
