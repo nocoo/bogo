@@ -27,11 +27,13 @@ export default defineConfig({
 		emptyOutDir: true,
 	},
 	server: {
+		host: "127.0.0.1",
 		port: 7036,
+		strictPort: true,
 		allowedHosts: ["bogo.dev.hexly.ai"],
 		proxy: {
 			"/api": {
-				target: "http://localhost:37036",
+				target: "http://127.0.0.1:37036",
 				changeOrigin: true,
 			},
 		},
