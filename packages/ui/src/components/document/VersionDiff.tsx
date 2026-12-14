@@ -1,5 +1,5 @@
 import type { DocumentVersion } from "@bogo/shared";
-import { Loader2 } from "@nocoo/basalt/icons";
+import { Skeleton } from "@nocoo/basalt";
 import { useTheme } from "@nocoo/basalt/providers/theme";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
@@ -40,12 +40,9 @@ export function VersionDiff({
 
 	if (oldQ.isLoading || newQ.isLoading) {
 		return (
-			<div
-				className="flex items-center justify-center py-8"
-				role="status"
-				aria-label="Loading diff"
-			>
-				<Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" />
+			<div className="space-y-2 py-2" role="status" aria-busy="true" aria-label="Loading diff">
+				<Skeleton variant="line" width="55%" height={11} />
+				<Skeleton variant="block" width="100%" height={72} />
 			</div>
 		);
 	}
@@ -81,12 +78,8 @@ export function VersionDiff({
 			)}
 			<Suspense
 				fallback={
-					<div
-						className="flex items-center justify-center py-8"
-						role="status"
-						aria-label="Loading diff"
-					>
-						<Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" />
+					<div className="space-y-2 py-2" role="status" aria-busy="true" aria-label="Loading diff">
+						<Skeleton variant="block" width="100%" height={72} />
 					</div>
 				}
 			>

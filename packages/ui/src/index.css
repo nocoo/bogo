@@ -110,6 +110,8 @@
 	.markdown-surface {
 		@apply prose prose-sm max-w-none overflow-auto p-5 text-basalt-base text-basalt-foreground;
 		@apply prose-headings:font-semibold prose-headings:text-basalt-foreground prose-h1:text-basalt-xl prose-h2:text-basalt-lg prose-h3:text-basalt-base prose-p:leading-relaxed;
+		@apply prose-code:rounded-basalt-sm prose-code:bg-basalt-well/60 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none;
+		@apply prose-pre:rounded-basalt-md prose-pre:border prose-pre:border-basalt-border/60 prose-pre:bg-basalt-bright;
 		--tw-prose-body: hsl(var(--basalt-foreground));
 		--tw-prose-headings: hsl(var(--basalt-foreground));
 		--tw-prose-links: hsl(var(--basalt-link));
@@ -125,6 +127,11 @@
 		--tw-prose-th-borders: hsl(var(--basalt-border));
 		--tw-prose-td-borders: hsl(var(--basalt-border));
 		overflow-wrap: anywhere;
+	}
+	.markdown-surface pre code {
+		background-color: transparent;
+		padding: 0;
+		font-size: inherit;
 	}
 	.markdown-frontmatter {
 		@apply mb-6 w-full border-separate border-spacing-0 overflow-hidden rounded-basalt-md border border-basalt-border bg-basalt-control text-basalt-sm;

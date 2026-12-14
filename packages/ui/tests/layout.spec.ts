@@ -28,6 +28,8 @@ test.beforeEach(async ({ page }) => {
 		let data: unknown = [];
 		if (path === "/api/workspaces") {
 			data = [{ id: document.workspaceId, name: "Layout workspace" }];
+		} else if (path === `/api/w/${document.workspaceId}/documents`) {
+			data = [document];
 		} else if (path === `/api/w/${document.workspaceId}/persons`) {
 			data = [person];
 		} else if (path === `/api/w/${document.workspaceId}/persons/${person.id}/documents`) {
@@ -181,4 +183,124 @@ test("people chart detail panels leave unclipped clearance for floating shadows"
 	expect(narrow.paddingRight).toBeGreaterThanOrEqual(20);
 	expect(narrow.paddingBottom).toBeGreaterThanOrEqual(28);
 	expect(narrow.paddingLeft).toBeGreaterThanOrEqual(20);
+});
+
+test("documents list shows skeleton during load and supports inline search", async ({ page }) => {
+	let releaseDocs!: () => void;
+	const docsGate = new Promise<void>((resolve) => {
+		releaseDocs = resolve;
+	});
+
+	await page.route("**/api/w/layout-workspace/documents", async (route) => {
+		await docsGate;
+		await route.fulfill({
+			json: {
+				data: [
+					{
+						id: "layout-doc",
+						workspaceId: "layout-workspace",
+						title: "Layout regression",
+						typeId: null,
+						eventDate: "2026-09-10",
+						version: 2,
+						tags: [],
+						personIds: [],
+						updatedAt: "2026-09-10T08:00:00Z",
+					},
+				],
+			},
+		});
+	});
+
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto("/documents");
+	await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
+	await expect(page.locator('[data-slot="documents-skeleton"]')).toBeVisible();
+
+	releaseDocs();
+	await expect(page.getByRole("link", { name: "Open Layout regression" })).toBeVisible();
+
+	const search = page.getByRole("textbox", { name: "Search documents" });
+	await search.fill("nonexistent");
+	await expect(page.getByText("No matching documents")).toBeVisible();
+	await page.getByRole("button", { name: "Clear filters" }).click();
+	await expect(page.getByRole("link", { name: "Open Layout regression" })).toBeVisible();
+});
+
+test("document editor anchors back button left of title, shows skeleton, and fills desktop viewport height", async ({
+	page,
+}) => {
+	let releaseDoc!: () => void;
+	const docGate = new Promise<void>((resolve) => {
+		releaseDoc = resolve;
+	});
+
+	await page.route("**/api/w/layout-workspace/documents/layout-doc", async (route) => {
+		await docGate;
+		await route.fulfill({
+			json: {
+				data: {
+					id: "layout-doc",
+					workspaceId: "layout-workspace",
+					title: "Layout regression",
+					content: "# Heading\n\n".concat("Long paragraph content.\n\n".repeat(40)),
+					typeId: null,
+					eventDate: "2026-09-10",
+					version: 1,
+					tags: [],
+					updatedAt: "2026-09-10T08:00:00Z",
+				},
+			},
+		});
+	});
+
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto("/documents/layout-doc");
+	await expect(page.locator('[data-slot="document-editor-skeleton"]')).toBeVisible();
+
+	releaseDoc();
+	await expect(page.getByRole("textbox", { name: "Document title" })).toHaveValue(
+		"Layout regression",
+	);
+
+	const metrics = await page.evaluate(() => {
+		const island = document.querySelector("main [data-basalt-surface-root]") as HTMLElement | null;
+		const back = document
+			.querySelector('button[aria-label="Back to documents"]')
+			?.getBoundingClientRect();
+		const title = document
+			.querySelector('input[aria-label="Document title"]')
+			?.getBoundingClientRect();
+		const markdown = document.querySelector('[data-slot="markdown-pane"]')?.getBoundingClientRect();
+		const preview = document.querySelector('[data-slot="preview-pane"]')?.getBoundingClientRect();
+		if (!island || !back || !title || !markdown || !preview) {
+			throw new Error("Document editor geometry is missing");
+		}
+		const islandRect = island.getBoundingClientRect();
+		const padBottom = Number.parseFloat(getComputedStyle(island).paddingBottom);
+		return {
+			backRight: back.right,
+			titleLeft: title.left,
+			markdownHeight: Math.round(markdown.height),
+			previewHeight: Math.round(preview.height),
+			markdownBottomGap: Math.round(islandRect.bottom - padBottom - markdown.bottom),
+			previewBottomGap: Math.round(islandRect.bottom - padBottom - preview.bottom),
+			islandOverflow: island.scrollHeight - island.clientHeight,
+		};
+	});
+
+	expect(metrics.backRight).toBeLessThanOrEqual(metrics.titleLeft);
+	expect(Math.abs(metrics.markdownHeight - metrics.previewHeight)).toBeLessThanOrEqual(2);
+	expect(metrics.markdownHeight).toBeGreaterThan(500);
+	expect(Math.abs(metrics.markdownBottomGap)).toBeLessThanOrEqual(2);
+	expect(Math.abs(metrics.previewBottomGap)).toBeLessThanOrEqual(2);
+	expect(metrics.islandOverflow).toBeLessThanOrEqual(2);
+
+	await page.getByRole("radio", { name: "Read" }).click();
+	await expect(page.locator('[data-slot="markdown-pane"]')).toBeHidden();
+	await expect(page.locator('[data-slot="preview-pane"]')).toBeVisible();
+
+	await page.getByRole("radio", { name: "Write" }).click();
+	await expect(page.locator('[data-slot="markdown-pane"]')).toBeVisible();
+	await expect(page.locator('[data-slot="preview-pane"]')).toBeHidden();
 });

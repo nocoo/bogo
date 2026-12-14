@@ -1,5 +1,5 @@
 import type { DocumentType, Person, Tag } from "@bogo/shared";
-import { Button, Input } from "@nocoo/basalt";
+import { Button, Input, LayerCard } from "@nocoo/basalt";
 import {
 	Select,
 	SelectContent,
@@ -46,14 +46,21 @@ export function DocumentFilters({
 	allTags,
 	allPersons,
 }: DocumentFiltersProps) {
-	const activeCount = useMemo(() => countActive(value), [value]);
+	const advancedCount = useMemo(() => countAdvancedActive(value), [value]);
 
 	const patch = useCallback(
 		(p: Partial<DocumentFiltersValue>) => onChange({ ...value, ...p }),
 		[value, onChange],
 	);
 
-	const clear = useCallback(() => onChange(EMPTY_FILTERS), [onChange]);
+	const clearAdvanced = useCallback(
+		() =>
+			onChange({
+				...EMPTY_FILTERS,
+				keyword: value.keyword,
+			}),
+		[onChange, value.keyword],
+	);
 
 	const toggleTag = useCallback(
 		(tagId: string) => {
@@ -76,37 +83,24 @@ export function DocumentFilters({
 	);
 
 	return (
-		<div id="document-filters-panel" className="space-y-4 py-1">
-			{activeCount > 0 && (
-				<div className="flex items-center justify-end pb-1">
+		<LayerCard id="document-filters-panel" className="space-y-4">
+			<div className="flex items-center justify-between gap-2">
+				<span className="text-basalt-sm font-medium text-basalt-foreground">Advanced filters</span>
+				{advancedCount > 0 && (
 					<Button
 						variant="ghost"
 						size="sm"
-						onClick={clear}
-						className="gap-1 text-xs text-basalt-muted-foreground hover:text-basalt-foreground"
-						aria-label="Clear all filters"
+						onClick={clearAdvanced}
+						className="h-7 gap-1 px-2 text-basalt-sm text-basalt-muted-foreground hover:text-basalt-foreground"
+						aria-label="Clear advanced filters"
 					>
-						<X className="h-3 w-3" />
-						Clear
+						<X className="h-3.5 w-3.5" />
+						Reset
 					</Button>
-				</div>
-			)}
+				)}
+			</div>
 
-			<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-				{/* Keyword */}
-				<div className="space-y-1.5">
-					<FieldLabel htmlFor="filter-keyword" label="Keyword" />
-					<Input
-						id="filter-keyword"
-						type="text"
-						value={value.keyword}
-						onChange={(e) => patch({ keyword: e.target.value })}
-						placeholder="Search title…"
-						className="min-w-0 w-full"
-					/>
-				</div>
-
-				{/* Type */}
+			<div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
 				<div className="space-y-1.5">
 					<FieldLabel htmlFor="filter-type" label="Type" />
 					<Select value={value.typeId} onValueChange={(typeId) => patch({ typeId })}>
@@ -125,33 +119,31 @@ export function DocumentFilters({
 					</Select>
 				</div>
 
-				{/* Date range */}
-				<div className="space-y-1.5 md:col-span-2 xl:col-span-1">
+				<div className="space-y-1.5">
 					<FieldLabel label="Event date" />
 					<div className="flex items-center gap-2">
 						<Input
 							type="date"
 							value={value.dateFrom}
 							onChange={(e) => patch({ dateFrom: e.target.value })}
-							className="min-w-0 w-full"
+							className="min-w-0 flex-1"
 							aria-label="Date from"
 						/>
-						<span className="text-basalt-muted-foreground text-basalt-sm shrink-0">to</span>
+						<span className="shrink-0 text-basalt-sm text-basalt-muted-foreground">to</span>
 						<Input
 							type="date"
 							value={value.dateTo}
 							onChange={(e) => patch({ dateTo: e.target.value })}
-							className="min-w-0 w-full"
+							className="min-w-0 flex-1"
 							aria-label="Date to"
 						/>
 					</div>
 				</div>
 
-				{/* Tags */}
-				<div className="space-y-1.5 md:col-span-2 xl:col-span-3">
+				<div className="space-y-1.5 md:col-span-2">
 					<FieldLabel label="Tags" />
 					{allTags.length === 0 ? (
-						<p className="text-xs text-basalt-muted-foreground">No tags defined</p>
+						<p className="text-basalt-sm text-basalt-muted-foreground">No tags defined</p>
 					) : (
 						<div className="flex flex-wrap items-center gap-1.5">
 							{allTags.map((tag) => {
@@ -161,7 +153,7 @@ export function DocumentFilters({
 										key={tag.id}
 										type="button"
 										onClick={() => toggleTag(tag.id)}
-										className={`rounded-full transition-shadow ${isActive ? "ring-2 ring-basalt-link ring-offset-2 ring-offset-basalt-card" : "hover:ring-2 hover:ring-basalt-border"}`}
+										className={`rounded-full transition-shadow ${isActive ? "ring-2 ring-basalt-link ring-offset-2 ring-offset-basalt-secondary" : "hover:ring-2 hover:ring-basalt-border"}`}
 										aria-pressed={isActive}
 										aria-label={`${isActive ? "Remove" : "Add"} tag filter ${tag.name}`}
 									>
@@ -173,11 +165,10 @@ export function DocumentFilters({
 					)}
 				</div>
 
-				{/* People */}
-				<div className="space-y-1.5 md:col-span-2 xl:col-span-3">
+				<div className="space-y-1.5 md:col-span-2">
 					<FieldLabel label="People" />
 					{allPersons.length === 0 ? (
-						<p className="text-xs text-basalt-muted-foreground">No people defined</p>
+						<p className="text-basalt-sm text-basalt-muted-foreground">No people defined</p>
 					) : (
 						<div className="flex flex-wrap items-center gap-1.5">
 							{allPersons.map((p) => {
@@ -190,13 +181,13 @@ export function DocumentFilters({
 											className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-basalt-sm transition-colors ${
 												isActive
 													? "border-basalt-link bg-basalt-link/10 text-basalt-foreground"
-													: "border-basalt-border text-basalt-muted-foreground hover:border-basalt-link/40 hover:text-basalt-foreground"
+													: "border-basalt-border bg-basalt-control text-basalt-muted-foreground hover:border-basalt-link/40 hover:text-basalt-foreground"
 											}`}
 											aria-pressed={isActive}
 											aria-label={`${isActive ? "Remove" : "Add"} person filter ${p.name}`}
 										>
 											<PersonAvatar name={p.name} avatarUrl={p.avatarUrl} size="xs" />
-											<span className="truncate max-w-[120px]">{p.name}</span>
+											<span className="max-w-[120px] truncate">{p.name}</span>
 										</button>
 									</PersonHover>
 								);
@@ -205,7 +196,7 @@ export function DocumentFilters({
 					)}
 				</div>
 			</div>
-		</div>
+		</LayerCard>
 	);
 }
 
@@ -220,13 +211,16 @@ function FieldLabel({ label, htmlFor }: { label: string; htmlFor?: string }) {
 	);
 }
 
-export function countActive(v: DocumentFiltersValue): number {
+export function countAdvancedActive(v: DocumentFiltersValue): number {
 	let n = 0;
-	if (v.keyword.trim() !== "") n++;
 	if (v.typeId !== "all") n++;
 	if (v.dateFrom !== "") n++;
 	if (v.dateTo !== "") n++;
 	if (v.tagIds.length > 0) n += v.tagIds.length;
 	if (v.personIds.length > 0) n += v.personIds.length;
 	return n;
+}
+
+export function countActive(v: DocumentFiltersValue): number {
+	return (v.keyword.trim() !== "" ? 1 : 0) + countAdvancedActive(v);
 }

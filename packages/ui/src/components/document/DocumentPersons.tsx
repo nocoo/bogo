@@ -1,5 +1,5 @@
 import type { DocumentPerson, Person } from "@bogo/shared";
-import { Button } from "@nocoo/basalt";
+import { Button, Skeleton } from "@nocoo/basalt";
 import {
 	Select,
 	SelectContent,
@@ -53,9 +53,15 @@ export function DocumentPersons({
 
 	if (isLoading) {
 		return (
-			<div className="flex items-center gap-2 py-2" role="status" aria-label="Loading persons">
-				<Loader2 className="h-4 w-4 animate-spin text-basalt-muted-foreground" />
-				<span className="text-xs text-basalt-muted-foreground">Loading associations…</span>
+			<div className="space-y-2 py-1" role="status" aria-busy="true" aria-label="Loading persons">
+				<div className="flex items-center gap-2">
+					<Skeleton variant="circle" width={24} height={24} />
+					<Skeleton variant="line" width="68%" height={12} />
+				</div>
+				<div className="flex items-center gap-2">
+					<Skeleton variant="circle" width={24} height={24} />
+					<Skeleton variant="line" width="52%" height={12} />
+				</div>
 			</div>
 		);
 	}
@@ -107,9 +113,8 @@ export function DocumentPersons({
 
 			{!personsError &&
 				(allPersonsLoading ? (
-					<div className="flex items-center gap-2 py-1" role="status" aria-label="Loading people">
-						<Loader2 className="h-3.5 w-3.5 animate-spin text-basalt-muted-foreground" />
-						<span className="text-xs text-basalt-muted-foreground">Loading people…</span>
+					<div className="py-1" role="status" aria-busy="true" aria-label="Loading people">
+						<Skeleton variant="block" width="100%" height={34} />
 					</div>
 				) : (
 					available.length > 0 && (
