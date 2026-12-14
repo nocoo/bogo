@@ -1,4 +1,4 @@
-export const BOGO_VERSION = "0.9.10";
+export const BOGO_VERSION = "1.0.0";
 
 export interface LiveResponse {
 	status: "ok" | "error";

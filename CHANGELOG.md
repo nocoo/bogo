@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.0.0 — 2026-12-14
+
+### Highlights
+
+- **Cloudflare CLI 1.0 migration**: Migrated Worker build, typegen, D1 migrations, and production CD from Wrangler to `cf` (`1.1.0`, Build Output v1) and unified CI/CD under `pipeline.yml` (`base-ci` v2026.26).
+- **Basalt 3.6.3 design alignment**: Upgraded `@nocoo/basalt` to `3.6.3` (`indigo` accent), replaced deprecated `--basalt-destructive` tokens with `Banner` / `basalt-danger-tint`, replaced raw checkboxes and buttons with Basalt `Checkbox` and `Button` controls, aligned shadows/typography/selection/hover tokens, and added dark-mode matte palette support for `TagBadge`.
+- **Dashboard & People org chart polish**: Removed the redundant header workspace gear button and migrated `WorkspaceSelector` to Basalt `DropdownMenu`; refined the People org chart with `smoothstep` direct lines (`--basalt-chart-8`), curved teal dotted lines (`--basalt-chart-3`), selection path highlighting, a reporting legend, subtle root node marker, and a matte 8-swatch avatar palette.
+- **CLI authorization page & `@nocoo/bogo` 1.0.0**: Tightened the `/api/auth/cli` consent card layout and aligned its primary button and L0/L1/L2 surfaces with Basalt Indigo in light and dark modes; aligned `@nocoo/bogo` CLI with `1.0.0` (including People Table Views commands and `@nocoo/base-cli`).
+
+### Maintenance & Fixes
+
+- Upgraded runtime and tooling dependencies: `hono` `5.0.2`, `@cloudflare/workers-types` `5.20261210.1` (including aligned `miniflare` copy), `@biomejs/biome` `2.6.11`, `@dagrejs/dagre` `3.1.5` (pruned unused `@types/dagre`), `@playwright/test` `1.66.0`, `vite` `8.4.2`, `@xyflow/react` `13.1.0`, `react-router` `8.5.4`, `@tanstack/react-query` `5.108.7`, `vitest` `5.1.2`, and `zod` `4.6.7`.
+- Bound the UI Vite dev server to `127.0.0.1:7036` and proxied `/api` to `127.0.0.1:37036` so local Caddy HTTPS routing resolves reliably on IPv4 loopback.
+
 ## v0.9.10 — 2026-11-21
 
 - Upgrade `@xyflow/react` to `13.0.2` and migrate the org chart: `13.0.0` replaces the `colorMode` prop with `forceColorMode` (light/dark only, so the Basalt `system` theme now maps to the system default) and moves its stylesheets into `@layer xyflow`, renaming the dot-pattern variable to `--xy-background-pattern-color`.
