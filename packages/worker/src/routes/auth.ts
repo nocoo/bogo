@@ -183,143 +183,213 @@ function renderConsentHtml(params: {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Authorize bogo CLI</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: hsl(220, 14%, 94%); color: hsl(0, 0%, 12%);
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      padding: 1rem;
+    :root {
+      color-scheme: light dark;
+      --bg: hsl(0 0% 95%);
+      --card: hsl(0 0% 98%);
+      --surface: hsl(0 0% 100%);
+      --fg: hsl(0 0% 10%);
+      --muted: hsl(0 0% 40%);
+      --border: hsl(0 0% 89%);
+      --primary: hsl(237 66% 58%);
+      --primary-hover: hsl(237 66% 52%);
+      --primary-fg: #ffffff;
+      --ring: hsl(237 66% 58%);
+      --shadow-card: inset 0 -1px 0 0 rgb(0 0 0 / 0.03), 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 4px 12px -6px rgb(0 0 0 / 0.06);
+      --shadow-solid: inset 0 1px 0 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 0 rgb(0 0 0 / 0.12), 0 1px 2px 0 rgb(0 0 0 / 0.12);
     }
     @media (prefers-color-scheme: dark) {
-      body { background: hsl(0, 0%, 9%); color: hsl(0, 0%, 93%); }
-    }
-    .badge-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      width: 18rem;
-      aspect-ratio: 54 / 86;
-      border-radius: 1rem;
-      overflow: hidden;
-      background: hsl(220, 14%, 97%);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 8px rgba(0,0,0,0.04), 0 12px 24px rgba(0,0,0,0.06), 0 24px 48px rgba(0,0,0,0.04);
-      border: 1px solid rgba(0,0,0,0.08);
-    }
-    @media (prefers-color-scheme: dark) {
-      .badge-card {
-        background: hsl(0, 0%, 10.6%);
-        border: 1px solid rgba(255,255,255,0.06);
+      :root {
+        --bg: hsl(0 0% 7.5%);
+        --card: hsl(0 0% 10%);
+        --surface: hsl(0 0% 12.5%);
+        --fg: hsl(0 0% 93%);
+        --muted: hsl(0 0% 63%);
+        --border: hsl(0 0% 19%);
+        --primary: hsl(237 66% 58%);
+        --primary-hover: hsl(237 66% 64%);
+        --ring: hsl(237 66% 77%);
+        --shadow-card: inset 0 1px 0 0 rgb(255 255 255 / 0.06), inset 0 -1px 0 0 rgb(0 0 0 / 0.28), 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 4px 12px -6px rgb(0 0 0 / 0.4);
+        --shadow-solid: inset 0 1px 0 0 rgb(255 255 255 / 0.18), 0 1px 2px 0 rgb(0 0 0 / 0.4);
       }
     }
-    .badge-header {
-      background: hsl(237, 66%, 69%);
-      padding: 1rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .badge-notch {
-      width: 2rem;
-      height: 1rem;
-      border-radius: 9999px;
-      background: rgba(255,255,255,0.8);
-    }
-    .badge-title {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: #000;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .badge-type {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: rgba(0,0,0,0.6);
-    }
-    .badge-body {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      align-items: center;
-      padding: 1.25rem 1.5rem 2.5rem;
-      text-align: center;
-    }
-    .badge-avatar {
-      width: 4rem;
-      height: 4rem;
-      border-radius: 9999px;
-      background: hsl(220, 14%, 99%);
-      border: 1px solid rgba(0,0,0,0.1);
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 0.75rem;
+      padding: 1rem;
+      -webkit-font-smoothing: antialiased;
     }
-    @media (prefers-color-scheme: dark) {
-      .badge-avatar {
-        background: hsl(0, 0%, 14%);
-        border: 1px solid rgba(255,255,255,0.1);
-      }
+    .card {
+      width: 100%;
+      max-width: 22rem;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
     }
-    .badge-avatar img { width: 2.25rem; height: 2.25rem; }
-    h1 { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.25rem; color: inherit; }
-    p { font-size: 0.8rem; color: #525252; margin-bottom: 0.4rem; line-height: 1.4; }
-    @media (prefers-color-scheme: dark) {
-      p { color: #d4d4d4; }
+    .card-header {
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 0.875rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
     }
-    .email { color: #171717; font-weight: 600; word-break: break-all; }
-    @media (prefers-color-scheme: dark) {
-      .email { color: #fafafa; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.014em;
+    }
+    .brand-mark {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.375rem;
+      background: rgb(255 255 255 / 0.92);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-mark img {
+      width: 1.125rem;
+      height: 1.125rem;
+      display: block;
+    }
+    .badge-type {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgb(255 255 255 / 0.84);
+    }
+    .card-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .heading {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    h1 {
+      font-size: 1.125rem;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: -0.018em;
+      color: var(--fg);
+    }
+    .lead {
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+    }
+    .detail-label {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .email {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--fg);
+      word-break: break-all;
     }
     .callback {
-      font-family: ui-monospace, monospace; font-size: 0.7rem;
-      color: #525252; background: rgba(0,0,0,0.04); padding: 0.35rem 0.5rem;
-      border-radius: 6px; word-break: break-all; margin-bottom: 0.6rem; width: 100%;
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--fg);
+      word-break: break-all;
     }
-    @media (prefers-color-scheme: dark) {
-      .callback { background: rgba(255,255,255,0.08); color: #e5e5e5; }
+    .note {
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--muted);
     }
-    form { width: 100%; margin-top: auto; }
+    form { width: 100%; }
     button {
-      width: 100%; padding: 0.65rem 1rem; border: 0; border-radius: 0.75rem;
-      background: hsl(237, 66%, 69%); color: #000; font-size: 0.875rem; font-weight: 600;
-      cursor: pointer; transition: opacity 0.15s;
+      width: 100%;
+      min-height: 2.375rem;
+      padding: 0.5rem 1rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: var(--shadow-solid);
+      transition: background-color 120ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    button:hover { opacity: 0.9; }
-    .badge-footer {
-      position: absolute; bottom: 0; left: 0; right: 0;
-      border-top: 1px solid rgba(0,0,0,0.06);
-      background: rgba(0,0,0,0.02);
-      padding: 0.5rem 0;
-      text-align: center;
-      font-size: 10px;
-      color: #737373;
+    button:hover { background: var(--primary-hover); }
+    button:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
     }
-    @media (prefers-color-scheme: dark) {
-      .badge-footer { border-top-color: rgba(255,255,255,0.06); background: rgba(255,255,255,0.02); color: #a3a3a3; }
+    .card-footer {
+      border-top: 1px solid var(--border);
+      padding: 0.625rem 1.25rem;
+      font-size: 0.6875rem;
+      line-height: 1.45;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <div class="badge-card" data-basalt-surface-root="">
-    <div class="badge-header">
-      <div class="badge-notch"></div>
-      <div class="badge-title">
-        <span>bogo.</span>
+  <main class="card" data-basalt-surface-root="">
+    <div class="card-header">
+      <div class="brand">
+        <span class="brand-mark"><img src="/logo-24.png" alt=""></span>
+        <span>bogo</span>
       </div>
       <span class="badge-type">CLI Auth</span>
     </div>
-    <div class="badge-body">
-      <div class="badge-avatar">
-        <img src="/logo-24.png" alt="bogo">
+    <div class="card-body">
+      <div class="heading">
+        <h1>Authorize bogo CLI</h1>
+        <p class="lead">Grant your local command line access to your Bogo workspaces.</p>
       </div>
-      <h1>Authorize bogo CLI</h1>
-      <p>Issue a long-lived API token to the CLI listening at:</p>
-      <div class="callback">${callback}</div>
-      <p>The token will be linked to <span class="email">${email}</span> and will replace any previous CLI token for this account.</p>
+      <div class="details">
+        <div class="detail-row">
+          <span class="detail-label">Account</span>
+          <span class="email">${email}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Callback</span>
+          <span class="callback">${callback}</span>
+        </div>
+      </div>
+      <p class="note">Issuing a new token automatically revokes any previous CLI token for this account.</p>
       <form method="GET" action="/api/auth/cli">
         <input type="hidden" name="callback" value="${callback}">
         <input type="hidden" name="state" value="${state}">
@@ -327,10 +397,10 @@ function renderConsentHtml(params: {
         <button type="submit">Authorize</button>
       </form>
     </div>
-    <div class="badge-footer">
-      <span>Secure sign-in · If unexpected, close this tab</span>
+    <div class="card-footer">
+      Secure sign-in · Close this tab if you didn’t initiate this request
     </div>
-  </div>
+  </main>
 </body>
 </html>`;
 }
