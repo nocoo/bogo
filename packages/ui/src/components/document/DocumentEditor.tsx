@@ -5,6 +5,7 @@ import type {
 	UpdateDocumentInput,
 } from "@bogo/shared";
 import { Button, Input, LayerCard } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { Textarea } from "@nocoo/basalt/components/textarea";
 import { GitCompareArrows, Loader2, Pencil, Save } from "@nocoo/basalt/icons";
@@ -96,9 +97,12 @@ export function DocumentEditor({
 
 	if (vm.error) {
 		return (
-			<div className="rounded-lg bg-basalt-destructive/10 p-4 text-sm text-basalt-danger">
-				Failed to load document: {vm.error.message}
-			</div>
+			<Banner
+				tone="danger"
+				role="alert"
+				title="Failed to load document"
+				description={vm.error.message}
+			/>
 		);
 	}
 
@@ -219,7 +223,7 @@ export function DocumentEditor({
 function SidebarSection({ label, children }: { label: string; children: React.ReactNode }) {
 	return (
 		<section className="flex flex-col gap-2">
-			<h3 className="text-[11px] font-medium uppercase tracking-wider text-basalt-muted-foreground">
+			<h3 className="text-basalt-xs font-medium uppercase tracking-wider text-basalt-muted-foreground">
 				{label}
 			</h3>
 			{children}
@@ -231,10 +235,7 @@ function DirtyChip({ dirty }: { dirty: boolean }) {
 	if (!dirty) {
 		return (
 			<span className="inline-flex items-center gap-1.5 text-basalt-muted-foreground">
-				<span
-					className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
-					aria-hidden="true"
-				/>
+				<span className="h-1.5 w-1.5 rounded-full bg-basalt-success" aria-hidden="true" />
 				All changes saved
 			</span>
 		);
@@ -254,13 +255,12 @@ function TitleField({ title, onChange }: { title: string; onChange: (value: stri
 				type="text"
 				value={title}
 				onChange={(e) => onChange(e.target.value)}
-				className="h-auto min-w-0 flex-1 rounded-md border-transparent bg-transparent p-0 text-xl font-semibold tracking-tight shadow-none hover:bg-basalt-accent/50 focus:bg-basalt-control md:text-2xl"
+				className="h-auto min-w-0 flex-1 rounded-basalt-md border-transparent bg-transparent p-0 text-basalt-xl font-semibold tracking-tight shadow-none hover:bg-basalt-hover focus:bg-basalt-control md:text-basalt-3xl"
 				aria-label="Document title"
 				placeholder="Untitled document"
 			/>
 			<Pencil
 				className="h-3.5 w-3.5 text-basalt-muted-foreground opacity-0 group-hover:opacity-60 transition-opacity shrink-0"
-				strokeWidth={1.6}
 				aria-hidden="true"
 			/>
 		</span>
@@ -325,30 +325,38 @@ function VersionList({
 					<div
 						key={v.id}
 						aria-current={v.version === currentVersion ? "true" : undefined}
-						className={`grid grid-cols-[28px_1fr_auto_auto] items-center gap-2 rounded-md px-2 py-1.5 text-xs ${
+						className={`grid grid-cols-[28px_1fr_auto_auto] items-center gap-2 rounded-basalt-md px-2 py-1 text-basalt-sm ${
 							v.version === currentVersion
-								? "bg-basalt-primary/10 text-basalt-primary"
+								? "bg-basalt-selected text-basalt-selected-foreground"
 								: "text-basalt-muted-foreground"
 						}`}
 					>
-						<span className="font-semibold">v{v.version}</span>
+						<span
+							className={
+								v.version === currentVersion ? "font-semibold text-basalt-link" : "font-semibold"
+							}
+						>
+							v{v.version}
+						</span>
 						<span className="truncate">{v.title}</span>
-						<span className="text-[11px]">{formatRelative(v.createdAt)}</span>
+						<span className="text-basalt-xs">{formatRelative(v.createdAt)}</span>
 						{i < sorted.length - 1 ? (
-							<button
-								type="button"
+							<Button
+								variant="ghost"
+								size="icon-sm"
 								onClick={() => setDiffIndex(diffIndex === i ? null : i)}
-								className={`shrink-0 transition-colors ${
+								aria-pressed={diffIndex === i}
+								className={
 									diffIndex === i
-										? "text-basalt-primary"
+										? "text-basalt-link"
 										: "text-basalt-muted-foreground hover:text-basalt-foreground"
-								}`}
+								}
 								aria-label={`Compare v${sorted[i + 1].version} to v${v.version}`}
 							>
-								<GitCompareArrows className="h-3.5 w-3.5" />
-							</button>
+								<GitCompareArrows className="size-basalt-icon" />
+							</Button>
 						) : (
-							<span className="w-3.5" aria-hidden="true" />
+							<span className="w-7" aria-hidden="true" />
 						)}
 					</div>
 				))}

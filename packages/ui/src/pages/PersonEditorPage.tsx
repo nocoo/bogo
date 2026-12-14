@@ -1,3 +1,4 @@
+import { Banner } from "@nocoo/basalt/components/banner";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { Loader2 } from "@nocoo/basalt/icons";
 import { useMemo } from "react";
@@ -57,12 +58,12 @@ export function PersonEditorPage() {
 
 	if (personList.error) {
 		return (
-			<div
-				className="rounded-lg border border-basalt-destructive/25 bg-basalt-destructive/5 p-4 text-sm text-basalt-danger"
+			<Banner
+				tone="danger"
 				role="alert"
-			>
-				Failed to load people: {personList.error.message}
-			</div>
+				title="Failed to load people"
+				description={personList.error.message}
+			/>
 		);
 	}
 

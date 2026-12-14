@@ -8,10 +8,10 @@ const avatarVariants = cva(
 	{
 		variants: {
 			size: {
-				xs: "h-5 w-5 text-[10px]",
-				sm: "h-6 w-6 text-[11px]",
-				md: "h-7 w-7 text-xs",
-				lg: "h-9 w-9 text-sm",
+				xs: "h-5 w-5 text-basalt-xs",
+				sm: "h-6 w-6 text-basalt-xs",
+				md: "h-7 w-7 text-basalt-sm",
+				lg: "h-9 w-9 text-basalt-base",
 			},
 		},
 		defaultVariants: {

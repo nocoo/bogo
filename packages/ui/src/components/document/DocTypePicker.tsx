@@ -54,9 +54,7 @@ export function DocTypePicker({
 							style={type.color ? { backgroundColor: type.color } : undefined}
 						/>
 						<span className="flex-1 truncate">{type.name}</span>
-						{(value ?? "none") === type.id && (
-							<Check className="ml-2 h-4 w-4 text-basalt-primary" strokeWidth={1.5} />
-						)}
+						{(value ?? "none") === type.id && <Check className="ml-2 h-4 w-4 text-basalt-link" />}
 					</DropdownMenuItem>
 				))}
 				{types.length === 0 && (

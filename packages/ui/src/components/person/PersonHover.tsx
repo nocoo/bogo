@@ -203,7 +203,7 @@ function PersonHoverPanel({ personId }: { personId: string }) {
 	const name = person?.name ?? "Person";
 
 	return (
-		<div className="rounded-xl border border-basalt-border bg-basalt-popover p-3 text-left shadow-lg">
+		<div className="rounded-basalt-lg border border-basalt-border bg-basalt-popover p-3 text-left shadow-basalt-floating">
 			<div className="flex items-start gap-3">
 				<PersonAvatar name={name} avatarUrl={person?.avatarUrl} size="lg" />
 				<div className="min-w-0 flex-1">
@@ -239,7 +239,7 @@ function PersonHoverPanel({ personId }: { personId: string }) {
 
 			<Link
 				to={`/people/${personId}`}
-				className="mt-3 inline-flex text-xs font-medium text-basalt-primary hover:underline"
+				className="mt-3 inline-flex text-basalt-sm font-medium text-basalt-link hover:underline"
 			>
 				Open profile
 			</Link>

@@ -8,8 +8,19 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { Empty } from "@nocoo/basalt/components/empty";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
-import { ChevronDown, ChevronUp, Loader2, Pencil, Plus, Trash2, X } from "@nocoo/basalt/icons";
+import {
+	ChevronDown,
+	ChevronUp,
+	FileType,
+	Loader2,
+	Pencil,
+	Plus,
+	Trash2,
+	X,
+} from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
 import type { DocTypesVM } from "../../viewmodels/document/use-doc-types.js";
 
@@ -37,9 +48,12 @@ export function DocTypeManager({ vm }: { vm: DocTypesVM }) {
 
 	if (vm.error) {
 		return (
-			<div className="rounded-lg bg-basalt-destructive/10 p-4 text-sm text-basalt-danger">
-				Failed to load document types: {vm.error.message}
-			</div>
+			<Banner
+				tone="danger"
+				role="alert"
+				title="Failed to load document types"
+				description={vm.error.message}
+			/>
 		);
 	}
 
@@ -72,12 +86,14 @@ export function DocTypeManager({ vm }: { vm: DocTypesVM }) {
 				)}
 
 				{vm.types.length === 0 && !showCreate && (
-					<p className="py-4 text-center text-sm text-basalt-muted-foreground">
-						No document types defined yet
-					</p>
+					<Empty
+						icon={<FileType />}
+						title="No document types yet"
+						description="Add reusable types to classify your documents."
+					/>
 				)}
 
-				<div className="space-y-2">
+				<div className="divide-y divide-basalt-border/60">
 					{vm.types.map((dt, idx) => (
 						<DocTypeRow
 							key={dt.id}
@@ -130,17 +146,17 @@ function CreateDocTypeForm({
 	}, [name, color, onSubmit]);
 
 	return (
-		<LayerCard className="p-3 space-y-3">
+		<LayerCard.Well className="p-3 space-y-3">
 			<div className="flex items-center justify-between">
-				<span className="text-xs font-medium text-basalt-foreground">New Document Type</span>
+				<span className="text-basalt-sm font-medium text-basalt-foreground">New Document Type</span>
 				<Button
 					variant="ghost"
-					size="icon"
+					size="icon-sm"
 					onClick={onCancel}
-					className="h-6 w-6 text-basalt-muted-foreground hover:text-basalt-foreground"
+					className="text-basalt-muted-foreground hover:text-basalt-foreground"
 					aria-label="Cancel create"
 				>
-					<X className="h-4 w-4" />
+					<X className="size-basalt-icon" />
 				</Button>
 			</div>
 			<div>
@@ -191,7 +207,7 @@ function CreateDocTypeForm({
 					Cancel
 				</Button>
 			</div>
-		</LayerCard>
+		</LayerCard.Well>
 	);
 }
 
@@ -230,32 +246,34 @@ function DocTypeRow({
 	}, [editName, docType, onUpdate]);
 
 	return (
-		<LayerCard className="group flex items-center gap-2 px-3 py-2 ">
-			<div className="flex flex-col">
-				<button
-					type="button"
+		<div className="group flex items-center gap-2 rounded-basalt-md px-2 py-2 transition-colors hover:bg-basalt-hover">
+			<div className="flex items-center gap-0.5">
+				<Button
+					variant="ghost"
+					size="icon-sm"
 					onClick={onMoveUp}
 					disabled={isFirst}
-					className="text-basalt-muted-foreground hover:text-basalt-foreground disabled:opacity-30 transition-colors"
+					className="text-basalt-muted-foreground hover:text-basalt-foreground"
 					aria-label={`Move ${docType.name} up`}
 				>
-					<ChevronUp className="h-3 w-3" />
-				</button>
-				<button
-					type="button"
+					<ChevronUp className="size-basalt-icon" />
+				</Button>
+				<Button
+					variant="ghost"
+					size="icon-sm"
 					onClick={onMoveDown}
 					disabled={isLast}
-					className="text-basalt-muted-foreground hover:text-basalt-foreground disabled:opacity-30 transition-colors"
+					className="text-basalt-muted-foreground hover:text-basalt-foreground"
 					aria-label={`Move ${docType.name} down`}
 				>
-					<ChevronDown className="h-3 w-3" />
-				</button>
+					<ChevronDown className="size-basalt-icon" />
+				</Button>
 			</div>
 			<Popover>
 				<PopoverTrigger asChild>
 					<button
 						type="button"
-						className="h-4 w-4 shrink-0 rounded-full border border-basalt-border hover:scale-125 transition-transform"
+						className="h-4 w-4 shrink-0 rounded-full border border-basalt-border hover:scale-110 transition-transform"
 						style={{ backgroundColor: docType.color ?? "#6b7280" }}
 						aria-label={`Change color for ${docType.name}`}
 					/>
@@ -285,6 +303,7 @@ function DocTypeRow({
 				{editing ? (
 					<Input
 						type="text"
+						size="sm"
 						value={editName}
 						onChange={(e) => setEditName(e.target.value)}
 						onBlur={handleSave}
@@ -297,37 +316,39 @@ function DocTypeRow({
 								setEditing(false);
 							}
 						}}
-						className="w-full rounded border border-basalt-border bg-basalt-control px-2 py-0.5 text-sm text-basalt-foreground outline-none"
+						className="w-full"
 						autoFocus={true}
 						aria-label={`Edit name for ${docType.name}`}
 					/>
 				) : (
-					<span className="text-sm text-basalt-foreground truncate">{docType.name}</span>
+					<span className="text-basalt-base text-basalt-foreground truncate">{docType.name}</span>
 				)}
 			</div>
 			{!editing && (
-				<button
-					type="button"
+				<Button
+					variant="ghost"
+					size="icon-sm"
 					onClick={() => setEditing(true)}
 					className="shrink-0 text-basalt-muted-foreground hover:text-basalt-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity"
 					aria-label={`Edit ${docType.name}`}
 				>
-					<Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
-				</button>
+					<Pencil className="size-basalt-icon" />
+				</Button>
 			)}
-			<button
-				type="button"
+			<Button
+				variant="ghost"
+				size="icon-sm"
 				onClick={() => onRemove(docType.id)}
 				disabled={isRemoving}
-				className="shrink-0 text-basalt-muted-foreground hover:text-basalt-danger disabled:opacity-50 transition-colors"
+				className="shrink-0 text-basalt-muted-foreground hover:text-basalt-danger"
 				aria-label={`Delete ${docType.name}`}
 			>
 				{isRemoving ? (
-					<Loader2 className="h-4 w-4 animate-spin" />
+					<Loader2 className="size-basalt-icon animate-spin" />
 				) : (
-					<Trash2 className="h-4 w-4" strokeWidth={1.5} />
+					<Trash2 className="size-basalt-icon" />
 				)}
-			</button>
-		</LayerCard>
+			</Button>
+		</div>
 	);
 }

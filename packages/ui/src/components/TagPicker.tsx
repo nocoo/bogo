@@ -64,9 +64,7 @@ export function TagPicker({ scope, entityId, assignedTags }: TagPickerProps) {
 						}}
 					>
 						<span className="mr-2 h-4 w-4">
-							{assignedIds.has(tag.id) && (
-								<Check className="h-4 w-4 text-basalt-primary" strokeWidth={1.5} />
-							)}
+							{assignedIds.has(tag.id) && <Check className="h-4 w-4 text-basalt-link" />}
 						</span>
 						<TagBadge name={tag.name} color={tag.color} size="sm" />
 					</DropdownMenuItem>

@@ -80,13 +80,13 @@ export function ColumnPicker({
 					<h3 className="text-xs font-semibold uppercase tracking-wide text-basalt-muted-foreground">
 						Selected
 					</h3>
-					<p className="text-[11px] text-basalt-muted-foreground">Drag left/right to reorder</p>
+					<p className="text-basalt-xs text-basalt-muted-foreground">Drag left/right to reorder</p>
 				</div>
 				<LayerCard.Well className="p-2">
 					<ul
 						className={cn(
 							"flex min-h-12 list-none flex-wrap items-center gap-2 rounded-md transition-colors",
-							overZone === "selected" && "bg-basalt-primary/5 ring-2 ring-basalt-primary/30",
+							overZone === "selected" && "bg-basalt-link/5 ring-2 ring-basalt-link/30",
 						)}
 						onDragOver={(e) => {
 							e.preventDefault();
@@ -132,9 +132,9 @@ export function ColumnPicker({
 												dropOnSelected(index);
 											}}
 											className={cn(
-												"group inline-flex min-h-9 max-w-full items-center gap-1 rounded-md border border-basalt-border bg-basalt-control px-1.5 text-sm",
+												"group inline-flex min-h-9 max-w-full items-center gap-1 rounded-basalt-md border border-basalt-border bg-basalt-control px-1.5 text-basalt-md",
 												drag?.key === key && "opacity-50",
-												locked && "border-basalt-primary/25 bg-basalt-primary/5",
+												locked && "border-basalt-link/30 bg-basalt-link/10",
 											)}
 										>
 											{/* Drag handle only — other chip controls stay clickable */}
@@ -158,7 +158,7 @@ export function ColumnPicker({
 												{labelOf(key)}
 											</span>
 											{locked ? (
-												<Badge variant="outline" className="shrink-0 text-[10px]">
+												<Badge variant="outline" className="shrink-0">
 													Required
 												</Badge>
 											) : (
@@ -217,13 +217,13 @@ export function ColumnPicker({
 					<h3 className="text-xs font-semibold uppercase tracking-wide text-basalt-muted-foreground">
 						Available
 					</h3>
-					<p className="text-[11px] text-basalt-muted-foreground">Click or drag up to add</p>
+					<p className="text-basalt-xs text-basalt-muted-foreground">Click or drag up to add</p>
 				</div>
 				<LayerCard.Well className="p-2">
 					<ul
 						className={cn(
 							"flex min-h-12 list-none flex-wrap items-center gap-2 rounded-md transition-colors",
-							overZone === "available" && "bg-basalt-primary/5 ring-2 ring-basalt-primary/30",
+							overZone === "available" && "bg-basalt-link/5 ring-2 ring-basalt-link/30",
 						)}
 						onDragOver={(e) => {
 							e.preventDefault();

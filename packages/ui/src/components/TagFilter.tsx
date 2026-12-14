@@ -39,7 +39,7 @@ export function TagFilter({ scope, selected, onChange }: TagFilterProps) {
 						key={tag.id}
 						type="button"
 						onClick={() => toggle(tag.id)}
-						className={`rounded-full transition-shadow ${isActive ? "ring-2 ring-basalt-primary ring-offset-2 ring-offset-basalt-card" : "hover:ring-2 hover:ring-basalt-border"}`}
+						className={`rounded-full transition-shadow ${isActive ? "ring-2 ring-basalt-link ring-offset-2 ring-offset-basalt-card" : "hover:ring-2 hover:ring-basalt-border"}`}
 						aria-label={`${isActive ? "Remove" : "Add"} filter ${tag.name}`}
 						aria-pressed={isActive}
 					>

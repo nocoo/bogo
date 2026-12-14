@@ -19,15 +19,43 @@ const PRESET_COLORS: Record<string, TagColorTokens> = {
 	"#f43f5e": { bg: "#fff1f2", text: "#9f1239", border: "#fecdd3" },
 };
 
+const PRESET_DARK_COLORS: Record<string, TagColorTokens> = {
+	"#ef4444": { bg: "hsl(0 45% 18%)", text: "hsl(0 84% 78%)", border: "hsl(0 45% 30%)" },
+	"#f97316": { bg: "hsl(24 45% 18%)", text: "hsl(27 92% 76%)", border: "hsl(24 45% 30%)" },
+	"#eab308": { bg: "hsl(42 44% 17%)", text: "hsl(48 92% 74%)", border: "hsl(42 44% 30%)" },
+	"#22c55e": { bg: "hsl(142 38% 16%)", text: "hsl(142 68% 72%)", border: "hsl(142 38% 28%)" },
+	"#14b8a6": { bg: "hsl(173 42% 16%)", text: "hsl(171 72% 72%)", border: "hsl(173 42% 28%)" },
+	"#3b82f6": { bg: "hsl(217 46% 18%)", text: "hsl(213 92% 78%)", border: "hsl(217 46% 32%)" },
+	"#6366f1": { bg: "hsl(237 44% 20%)", text: "hsl(234 90% 80%)", border: "hsl(237 44% 34%)" },
+	"#8b5cf6": { bg: "hsl(258 42% 20%)", text: "hsl(255 90% 82%)", border: "hsl(258 42% 34%)" },
+	"#ec4899": { bg: "hsl(330 44% 19%)", text: "hsl(328 86% 78%)", border: "hsl(330 44% 32%)" },
+	"#06b6d4": { bg: "hsl(189 46% 16%)", text: "hsl(188 80% 74%)", border: "hsl(189 46% 29%)" },
+	"#84cc16": { bg: "hsl(84 38% 16%)", text: "hsl(83 76% 72%)", border: "hsl(84 38% 28%)" },
+	"#f43f5e": { bg: "hsl(350 45% 19%)", text: "hsl(351 90% 78%)", border: "hsl(350 45% 32%)" },
+};
+
 const FALLBACK: TagColorTokens = { bg: "#f3f4f6", text: "#374151", border: "#d1d5db" };
+const FALLBACK_DARK: TagColorTokens = {
+	bg: "hsl(0 0% 18%)",
+	text: "hsl(0 0% 84%)",
+	border: "hsl(0 0% 28%)",
+};
 
 export const PRESET_HEX_VALUES = Object.keys(PRESET_COLORS);
 
-export function getTagColors(hex: string | null): TagColorTokens {
+export function getTagColors(hex: string | null, mode: "light" | "dark" = "light"): TagColorTokens {
 	if (!hex) {
-		return FALLBACK;
+		return mode === "dark" ? FALLBACK_DARK : FALLBACK;
 	}
-	const preset = PRESET_COLORS[hex.toLowerCase()];
+	const key = hex.toLowerCase();
+	if (mode === "dark") {
+		const preset = PRESET_DARK_COLORS[key];
+		if (preset) {
+			return preset;
+		}
+		return computeDarkTokens(hex);
+	}
+	const preset = PRESET_COLORS[key];
 	if (preset) {
 		return preset;
 	}
@@ -70,6 +98,49 @@ function darken(r: number, g: number, b: number, factor: number): [number, numbe
 
 function toRgb(r: number, g: number, b: number): string {
 	return `rgb(${r},${g},${b})`;
+}
+
+function blendInto(
+	r: number,
+	g: number,
+	b: number,
+	opacity: number,
+	base: number,
+): [number, number, number] {
+	return [
+		Math.round(r * opacity + base * (1 - opacity)),
+		Math.round(g * opacity + base * (1 - opacity)),
+		Math.round(b * opacity + base * (1 - opacity)),
+	];
+}
+
+function lighten(r: number, g: number, b: number, factor: number): [number, number, number] {
+	return [
+		Math.round(r + (255 - r) * factor),
+		Math.round(g + (255 - g) * factor),
+		Math.round(b + (255 - b) * factor),
+	];
+}
+
+function computeDarkTokens(hex: string): TagColorTokens {
+	const [r, g, b] = parseHex(hex);
+	const bgRgb = blendInto(r, g, b, 0.22, 26);
+	const borderRgb = blendInto(r, g, b, 0.42, 32);
+
+	const bgLum = luminance(...bgRgb);
+	let textRgb: [number, number, number] = [r, g, b];
+	for (let i = 0; i < 10; i++) {
+		if (contrastRatio(bgLum, luminance(...textRgb)) >= 4.5) {
+			break;
+		}
+		textRgb = lighten(...textRgb, 0.22);
+	}
+
+	return {
+		bg: toRgb(...bgRgb),
+		text: toRgb(...textRgb),
+		border: toRgb(...borderRgb),
+	};
 }
 
 function computeTokens(hex: string): TagColorTokens {

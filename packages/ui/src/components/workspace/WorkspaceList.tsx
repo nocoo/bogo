@@ -1,5 +1,7 @@
 import type { Workspace } from "@bogo/shared";
 import { Badge, Button, Input, LayerCard } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { Empty } from "@nocoo/basalt/components/empty";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { Building2, Loader2, Pencil, Plus, Trash2 } from "@nocoo/basalt/icons";
 import { useCallback, useState } from "react";
@@ -32,11 +34,11 @@ function WorkspaceItem({
 	return (
 		<LayerCard
 			className={`group flex w-full items-center gap-3 px-4 py-3 text-left transition-shadow ${
-				isSelected ? "ring-1 ring-basalt-primary/40" : "hover:ring-1 hover:ring-basalt-border"
+				isSelected ? "ring-1 ring-basalt-link/40" : "hover:ring-1 hover:ring-basalt-border"
 			}`}
 		>
-			<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-basalt-primary/10">
-				<Building2 className="h-4 w-4 text-basalt-primary" strokeWidth={1.5} />
+			<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-link/10">
+				<Building2 className="h-4 w-4 text-basalt-link" />
 			</div>
 
 			<div className="flex-1 min-w-0">
@@ -140,10 +142,12 @@ export function WorkspaceList() {
 
 	if (vm.error) {
 		return (
-			<div className="rounded-xl bg-basalt-destructive/10 p-6 text-center">
-				<p className="text-sm text-basalt-danger">Failed to load workspaces</p>
-				<p className="mt-1 text-xs text-basalt-muted-foreground">{vm.error.message}</p>
-			</div>
+			<Banner
+				tone="danger"
+				role="alert"
+				title="Failed to load workspaces"
+				description={vm.error.message}
+			/>
 		);
 	}
 
@@ -206,12 +210,12 @@ export function WorkspaceList() {
 			)}
 
 			{vm.workspaces.length === 0 ? (
-				<LayerCard className="p-12 text-center">
-					<Building2 className="mx-auto h-10 w-10 text-basalt-muted-foreground" strokeWidth={1} />
-					<p className="mt-3 text-sm text-basalt-muted-foreground">No workspaces yet</p>
-					<p className="mt-1 text-xs text-basalt-muted-foreground">
-						Create your first workspace to get started
-					</p>
+				<LayerCard>
+					<Empty
+						icon={<Building2 />}
+						title="No workspaces yet"
+						description="Create your first workspace to get started."
+					/>
 				</LayerCard>
 			) : (
 				<div className="space-y-2">

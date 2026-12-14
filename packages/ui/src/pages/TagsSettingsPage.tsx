@@ -11,8 +11,9 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@nocoo/basalt";
+import { Empty } from "@nocoo/basalt/components/empty";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
-import { Check, Pencil, Plus, Trash2, X } from "@nocoo/basalt/icons";
+import { Check, Pencil, Plus, Tags, Trash2, X } from "@nocoo/basalt/icons";
 import { useState } from "react";
 import { TagBadge } from "@/components/TagBadge";
 import { PRESET_HEX_VALUES } from "@/lib/tag-colors";
@@ -73,9 +74,11 @@ export function TagsSettingsPage() {
 									/>
 								)}
 								{vm.tags.length === 0 && editingId !== "new" && (
-									<p className="py-8 text-center text-sm text-basalt-muted-foreground">
-										No tags defined for this scope yet.
-									</p>
+									<Empty
+										icon={<Tags />}
+										title="No tags yet"
+										description="No tags defined for this scope yet."
+									/>
 								)}
 								{vm.tags.map((tag) =>
 									editingId === tag.id ? (
@@ -115,7 +118,7 @@ export function TagsSettingsPage() {
 									) : (
 										<div
 											key={tag.id}
-											className="flex items-center gap-2 rounded-lg px-3 py-2 transition-colors hover:bg-basalt-accent/50"
+											className="flex items-center gap-2 rounded-basalt-md px-3 py-2 transition-colors hover:bg-basalt-hover"
 										>
 											<TagBadge name={tag.name} color={tag.color} />
 											<span

@@ -1,5 +1,7 @@
 import type { DocumentSummary, Tag } from "@bogo/shared";
 import { Badge, Button, Input, LayerCard } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { Empty } from "@nocoo/basalt/components/empty";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import {
 	Select,
@@ -59,9 +61,12 @@ export function DocumentsPage() {
 
 	if (vm.error) {
 		return (
-			<div className="rounded-lg bg-basalt-destructive/10 p-4 text-sm text-basalt-danger">
-				Failed to load documents: {vm.error.message}
-			</div>
+			<Banner
+				tone="danger"
+				role="alert"
+				title="Failed to load documents"
+				description={vm.error.message}
+			/>
 		);
 	}
 
@@ -77,15 +82,16 @@ export function DocumentsPage() {
 						<Button
 							variant="outline"
 							onClick={() => setFiltersOpen((o) => !o)}
-							className={cn(filtersOpen && "bg-basalt-accent text-basalt-accent-foreground")}
+							className={cn(filtersOpen && "bg-basalt-selected text-basalt-selected-foreground")}
 							aria-label="Filter documents"
+							aria-pressed={filtersOpen}
 							aria-expanded={filtersOpen}
 							aria-controls="document-filters-panel"
 						>
-							<Filter className="h-4 w-4" strokeWidth={1.6} />
+							<Filter className="h-4 w-4" />
 							Filters
 							{activeFilterCount > 0 && (
-								<Badge tone="info" className="ml-1 px-1.5 text-[10px]">
+								<Badge tone="info" className="ml-1">
 									{activeFilterCount}
 								</Badge>
 							)}
@@ -95,7 +101,7 @@ export function DocumentsPage() {
 							disabled={showCreate}
 							aria-label="Create document"
 						>
-							<Plus className="h-4 w-4" strokeWidth={2} />
+							<Plus className="h-4 w-4" />
 							New Document
 						</Button>
 					</>
@@ -125,12 +131,15 @@ export function DocumentsPage() {
 			)}
 
 			{filteredDocs.length === 0 && !showCreate && (
-				<div className="flex flex-col items-center justify-center py-12 text-basalt-muted-foreground">
-					<FileText className="h-10 w-10 mb-3 opacity-50" />
-					<p className="text-sm">
-						{hasActiveFilters ? "No documents match your filters" : "No documents yet"}
-					</p>
-				</div>
+				<Empty
+					icon={<FileText />}
+					title={hasActiveFilters ? "No matching documents" : "No documents yet"}
+					description={
+						hasActiveFilters
+							? "No documents match your filters."
+							: "Create your first note, decision, or conversation."
+					}
+				/>
 			)}
 
 			<div className="space-y-3">
@@ -300,10 +309,10 @@ function DocumentRow({
 					aria-label={`Open ${doc.title}`}
 				>
 					<div
-						className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-basalt-primary/10 text-basalt-primary"
+						className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-link/10 text-basalt-link"
 						aria-hidden="true"
 					>
-						<FileText className="h-4 w-4" strokeWidth={1.6} />
+						<FileText className="h-4 w-4" />
 					</div>
 					<div className="flex-1 min-w-0 space-y-1.5">
 						<h3 className="text-sm font-semibold text-basalt-foreground line-clamp-2 leading-snug">

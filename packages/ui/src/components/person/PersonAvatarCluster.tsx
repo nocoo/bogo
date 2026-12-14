@@ -37,10 +37,10 @@ export function PersonAvatarCluster({
 
 	const overflowSize =
 		size === "xs"
-			? "h-5 min-w-[1.25rem] text-[10px]"
+			? "h-5 min-w-[1.25rem] text-basalt-xs"
 			: size === "md"
-				? "h-7 min-w-[1.75rem] text-xs"
-				: "h-6 min-w-[1.5rem] text-[11px]";
+				? "h-7 min-w-[1.75rem] text-basalt-sm"
+				: "h-6 min-w-[1.5rem] text-basalt-xs";
 
 	return (
 		<div

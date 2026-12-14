@@ -49,15 +49,7 @@ const queryClient = new QueryClient({
 export function AppProviders({ children }: { children: ReactNode }) {
 	return (
 		<ThemeProvider defaultTheme="system" storageKey="theme">
-			<AccentProvider
-				defaultAccent="primary"
-				paletteOverrides={{
-					primary: {
-						light: "237 66% 69%",
-						dark: "237 66% 69%",
-					},
-				}}
-			>
+			<AccentProvider defaultAccent="indigo" persist={false}>
 				<LinkProvider render={AppLink}>
 					<TooltipProvider>
 						<QueryClientProvider client={queryClient}>

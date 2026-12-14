@@ -1,3 +1,4 @@
+import { Button } from "@nocoo/basalt";
 import { X } from "@nocoo/basalt/icons";
 import { cn } from "../../lib/utils.js";
 import { PersonAvatar } from "./PersonAvatar.js";
@@ -56,19 +57,20 @@ export function PersonChip({
 				<div className="flex min-w-0 flex-col leading-tight">
 					<span className="truncate text-basalt-foreground font-medium">{name}</span>
 					{subtitle && (
-						<span className="truncate text-basalt-muted-foreground text-[11px]">{subtitle}</span>
+						<span className="truncate text-basalt-muted-foreground text-basalt-xs">{subtitle}</span>
 					)}
 				</div>
 				{onRemove && (
-					<button
-						type="button"
+					<Button
+						variant="ghost"
+						size="icon-sm"
 						onClick={onRemove}
 						disabled={isRemoving}
-						className="shrink-0 ml-auto text-basalt-muted-foreground hover:text-basalt-danger disabled:opacity-50 transition-colors"
+						className="shrink-0 ml-auto text-basalt-muted-foreground hover:text-basalt-danger"
 						aria-label={`Remove ${name}`}
 					>
-						<X className="h-3.5 w-3.5" strokeWidth={1.8} />
-					</button>
+						<X className="size-basalt-icon" />
+					</Button>
 				)}
 			</div>
 		</PersonHover>

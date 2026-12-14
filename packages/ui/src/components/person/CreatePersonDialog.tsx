@@ -1,5 +1,6 @@
 import type { Person } from "@bogo/shared";
 import { Button, Input, LayerCard } from "@nocoo/basalt";
+import { Empty } from "@nocoo/basalt/components/empty";
 import {
 	Select,
 	SelectContent,
@@ -33,17 +34,17 @@ export function CreatePersonDialog({
 	}, [name, managerId, onSubmit]);
 
 	return (
-		<LayerCard className="w-full shadow-lg sm:w-80">
+		<LayerCard className="w-full shadow-basalt-floating sm:w-80">
 			<div className="flex items-center justify-between mb-3">
-				<h3 className="text-sm font-semibold text-basalt-foreground">Add Person</h3>
+				<h3 className="text-basalt-base font-semibold text-basalt-foreground">Add Person</h3>
 				<Button
 					variant="ghost"
-					size="icon"
+					size="icon-sm"
 					onClick={onClose}
-					className="h-6 w-6 text-basalt-muted-foreground hover:text-basalt-foreground"
+					className="text-basalt-muted-foreground hover:text-basalt-foreground"
 					aria-label="Close create dialog"
 				>
-					<X className="h-4 w-4" strokeWidth={1.5} />
+					<X className="size-basalt-icon" />
 				</Button>
 			</div>
 
@@ -110,12 +111,12 @@ export function CreatePersonDialog({
 
 export function EmptyPersonState() {
 	return (
-		<div className="flex flex-col items-center justify-center h-full min-h-[400px] text-center">
-			<UserX className="h-12 w-12 text-basalt-muted-foreground" strokeWidth={1} />
-			<p className="mt-4 text-sm text-basalt-muted-foreground">No people in this workspace yet</p>
-			<p className="mt-1 text-xs text-basalt-muted-foreground">
-				The workspace root person is created automatically
-			</p>
+		<div className="flex items-center justify-center h-full min-h-[400px]">
+			<Empty
+				icon={<UserX />}
+				title="No people in this workspace yet"
+				description="The workspace root person is created automatically."
+			/>
 		</div>
 	);
 }

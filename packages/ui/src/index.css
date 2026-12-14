@@ -24,29 +24,37 @@
 		font-size: 14px;
 	}
 	:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-		outline: 2px solid hsl(var(--basalt-ring));
+		outline: 1px solid hsl(var(--basalt-ring));
 		outline-offset: 2px;
-	}
-	input[type="checkbox"] {
-		accent-color: hsl(var(--basalt-primary));
 	}
 }
 
 @layer components {
+	.bogo-tag {
+		background-color: var(--bogo-tag-bg);
+		color: var(--bogo-tag-fg);
+		border-color: var(--bogo-tag-border);
+	}
+	.dark .bogo-tag {
+		background-color: var(--bogo-tag-bg-dark);
+		color: var(--bogo-tag-fg-dark);
+		border-color: var(--bogo-tag-border-dark);
+	}
+
 	.data-table {
-		@apply w-full min-w-max border-collapse text-sm;
+		@apply w-full min-w-max border-collapse text-basalt-md;
 	}
 	.data-table thead {
 		@apply sticky top-0 z-10 bg-basalt-control;
 	}
 	.data-table th {
-		@apply border-b border-basalt-border px-4 py-3 text-left text-xs font-medium text-basalt-muted-foreground;
+		@apply border-b border-basalt-border px-4 py-3 text-left text-basalt-sm font-medium text-basalt-muted-foreground;
 	}
 	.data-table td {
 		@apply border-b border-basalt-border/60 px-4 py-3 align-middle text-basalt-foreground;
 	}
 	.data-table tbody tr {
-		@apply transition-colors hover:bg-basalt-accent/50;
+		@apply transition-colors hover:bg-basalt-hover;
 	}
 	.data-table tbody tr:last-child td {
 		@apply border-b-0;
@@ -54,25 +62,57 @@
 
 	.person-tree {
 		--xy-background-color: transparent;
-		--xy-background-pattern-color: hsl(var(--basalt-border));
-		--xy-edge-stroke: hsl(var(--basalt-muted-foreground));
-		--xy-edge-stroke-width: 1.5;
-		--xy-controls-button-background-color: hsl(var(--basalt-bright));
-		--xy-controls-button-background-color-hover: hsl(var(--basalt-accent));
+		--xy-background-pattern-color: hsl(var(--basalt-foreground) / 0.14);
+		--xy-edge-stroke: color-mix(
+			in srgb,
+			hsl(var(--basalt-chart-8)) 74%,
+			hsl(var(--basalt-border))
+		);
+		--xy-edge-stroke-selected: hsl(var(--basalt-link));
+		--xy-edge-stroke-width: 1.75;
+		--xy-controls-button-background-color: var(--basalt-control-fill);
+		--xy-controls-button-background-color-hover: var(--basalt-hover);
 		--xy-controls-button-color: hsl(var(--basalt-foreground));
 		--xy-controls-button-color-hover: hsl(var(--basalt-foreground));
 		--xy-controls-button-border-color: hsl(var(--basalt-border));
 	}
 	.person-tree .react-flow__controls {
-		@apply overflow-hidden rounded-basalt-widget border border-basalt-border shadow-none;
+		@apply overflow-hidden rounded-basalt-widget border border-basalt-border shadow-basalt-control;
+	}
+	.person-tree .react-flow__edge-path {
+		transition: stroke 160ms var(--basalt-motion-ease), stroke-width 160ms var(--basalt-motion-ease),
+			opacity 160ms var(--basalt-motion-ease);
+	}
+	.person-tree .person-edge-direct .react-flow__edge-path {
+		stroke: color-mix(in srgb, hsl(var(--basalt-chart-8)) 76%, hsl(var(--basalt-border)));
+		stroke-width: 1.75;
+	}
+	.person-tree .person-edge-dotted .react-flow__edge-path {
+		stroke: hsl(var(--basalt-chart-3));
+		stroke-width: 1.75;
+		stroke-dasharray: 6 4;
+		opacity: 0.85;
+	}
+	.person-tree .person-edge-dimmed .react-flow__edge-path {
+		opacity: 0.28;
+	}
+	.person-tree .person-edge-direct.person-edge-active .react-flow__edge-path {
+		stroke: hsl(var(--basalt-link));
+		stroke-width: 2.25;
+		opacity: 1;
+	}
+	.person-tree .person-edge-dotted.person-edge-active .react-flow__edge-path {
+		stroke: hsl(var(--basalt-accent-3));
+		stroke-width: 2.25;
+		opacity: 1;
 	}
 
 	.markdown-surface {
-		@apply prose prose-sm max-w-none overflow-auto p-5 text-sm text-basalt-foreground;
-		@apply prose-headings:font-semibold prose-headings:text-basalt-foreground prose-h1:text-xl prose-h2:text-lg prose-h3:text-base prose-p:leading-relaxed;
+		@apply prose prose-sm max-w-none overflow-auto p-5 text-basalt-base text-basalt-foreground;
+		@apply prose-headings:font-semibold prose-headings:text-basalt-foreground prose-h1:text-basalt-xl prose-h2:text-basalt-lg prose-h3:text-basalt-base prose-p:leading-relaxed;
 		--tw-prose-body: hsl(var(--basalt-foreground));
 		--tw-prose-headings: hsl(var(--basalt-foreground));
-		--tw-prose-links: hsl(var(--basalt-primary));
+		--tw-prose-links: hsl(var(--basalt-link));
 		--tw-prose-bold: hsl(var(--basalt-foreground));
 		--tw-prose-code: hsl(var(--basalt-foreground));
 		--tw-prose-pre-code: hsl(var(--basalt-foreground));
@@ -87,7 +127,7 @@
 		overflow-wrap: anywhere;
 	}
 	.markdown-frontmatter {
-		@apply mb-6 w-full border-separate border-spacing-0 overflow-hidden rounded-md border border-basalt-border bg-basalt-control text-xs;
+		@apply mb-6 w-full border-separate border-spacing-0 overflow-hidden rounded-basalt-md border border-basalt-border bg-basalt-control text-basalt-sm;
 	}
 	.markdown-frontmatter th,
 	.markdown-frontmatter td {
@@ -104,12 +144,12 @@
 		@apply break-words text-basalt-foreground;
 	}
 	.markdown-frontmatter-chip {
-		@apply mr-1 inline-block rounded bg-basalt-accent px-1.5 py-0.5 text-[0.7rem] font-medium text-basalt-accent-foreground;
+		@apply mr-1 inline-block rounded-basalt-sm bg-basalt-selected px-1.5 py-0.5 text-basalt-xs font-medium text-basalt-selected-foreground;
 	}
 	.markdown-frontmatter-empty {
 		@apply text-basalt-muted-foreground;
 	}
 	.markdown-frontmatter code {
-		@apply rounded bg-basalt-bright px-1 py-0.5 font-mono text-[0.7rem];
+		@apply rounded-basalt-sm bg-basalt-bright px-1 py-0.5 font-mono text-basalt-xs;
 	}
 }

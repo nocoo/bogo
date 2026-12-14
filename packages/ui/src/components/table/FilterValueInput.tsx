@@ -89,7 +89,11 @@ export function FilterValueInput({
 						variant="outline"
 						size="sm"
 						aria-pressed={selected.has(option.id)}
-						className={selected.has(option.id) ? "bg-basalt-accent" : undefined}
+						className={
+							selected.has(option.id)
+								? "bg-basalt-selected text-basalt-selected-foreground"
+								: undefined
+						}
 						onClick={() => {
 							const next = new Set(selected);
 							if (next.has(option.id)) next.delete(option.id);
@@ -108,7 +112,8 @@ export function FilterValueInput({
 	if (op === "in") {
 		return (
 			<Input
-				className="h-8 min-w-[10rem] flex-1"
+				size="sm"
+				className="min-w-[10rem] flex-1"
 				placeholder={
 					kind === "person-ref" ? "Names or ids, comma-separated" : "comma-separated values"
 				}
@@ -128,7 +133,8 @@ export function FilterValueInput({
 	return (
 		<Input
 			type={kind === "number" ? "number" : kind === "date" || kind === "date-day" ? "date" : "text"}
-			className="h-8 min-w-[8rem] flex-1"
+			size="sm"
+			className="min-w-[8rem] flex-1"
 			value={typeof filter.value === "string" ? filter.value : ""}
 			placeholder={kind === "person-ref" ? "Person name, e.g. Zheng Li" : undefined}
 			onChange={(e) => onChange(e.target.value)}

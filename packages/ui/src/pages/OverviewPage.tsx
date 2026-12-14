@@ -76,21 +76,18 @@ export function OverviewPage() {
 									className="group flex items-start justify-between gap-4 rounded-basalt-card p-5"
 								>
 									<div className="min-w-0">
-										<p className="flex items-center gap-2 text-sm text-basalt-muted-foreground">
-											<Icon className="h-4 w-4" strokeWidth={1.5} />
+										<p className="flex items-center gap-2 text-basalt-base text-basalt-muted-foreground">
+											<Icon className="h-4 w-4" />
 											{title}
 										</p>
-										<p className="my-3 text-3xl font-semibold tracking-tight tabular-nums">
+										<p className="my-3 text-basalt-3xl font-semibold tracking-tight tabular-nums">
 											{query.isLoading || query.isError ? "—" : (query.data?.length ?? 0)}
 										</p>
-										<p className="text-xs text-basalt-muted-foreground">
+										<p className="text-basalt-sm text-basalt-muted-foreground">
 											{query.isError ? "Could not load this collection" : hint}
 										</p>
 									</div>
-									<ArrowUpRight
-										className="h-4 w-4 text-basalt-muted-foreground transition-colors group-hover:text-basalt-primary"
-										strokeWidth={1.5}
-									/>
+									<ArrowUpRight className="h-4 w-4 text-basalt-muted-foreground transition-colors group-hover:text-basalt-link" />
 								</Link>
 							</LayerCard>
 						))}
@@ -125,7 +122,7 @@ export function OverviewPage() {
 											<li key={doc.id}>
 												<Link
 													to={`/documents/${doc.id}`}
-													className="flex items-center gap-3 rounded-lg px-4 py-4 transition-colors hover:bg-basalt-accent/50"
+													className="flex items-center gap-3 rounded-basalt-md px-4 py-4 transition-colors hover:bg-basalt-hover"
 												>
 													<FileText
 														className="h-4 w-4 shrink-0 text-basalt-muted-foreground"
@@ -174,7 +171,7 @@ export function OverviewPage() {
 											<li key={person.id}>
 												<Link
 													to={`/people/${person.id}`}
-													className="flex items-center gap-3 rounded-lg p-4 transition-colors hover:bg-basalt-accent/50"
+													className="flex items-center gap-3 rounded-basalt-md p-4 transition-colors hover:bg-basalt-hover"
 												>
 													<PersonAvatar name={person.name} avatarUrl={person.avatarUrl} size="lg" />
 													<div className="min-w-0">

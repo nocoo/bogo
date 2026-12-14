@@ -47,19 +47,16 @@ export function SettingsPage() {
 						className="transition-shadow hover:ring-1 hover:ring-basalt-border"
 					>
 						<Link to={href} className="group flex h-full items-start gap-4 rounded-basalt-card p-5">
-							<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-basalt-primary/10 text-basalt-primary">
-								<Icon className="h-5 w-5" strokeWidth={1.5} />
+							<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-link/10 text-basalt-link">
+								<Icon className="h-5 w-5" />
 							</div>
 							<div className="min-w-0 flex-1">
-								<h2 className="text-sm font-semibold">{title}</h2>
-								<p className="mt-1.5 text-sm leading-relaxed text-basalt-muted-foreground">
+								<h2 className="text-basalt-base font-semibold">{title}</h2>
+								<p className="mt-1.5 text-basalt-base leading-relaxed text-basalt-muted-foreground">
 									{description}
 								</p>
 							</div>
-							<ArrowUpRight
-								className="h-4 w-4 shrink-0 text-basalt-muted-foreground group-hover:text-basalt-primary"
-								strokeWidth={1.5}
-							/>
+							<ArrowUpRight className="h-4 w-4 shrink-0 text-basalt-muted-foreground group-hover:text-basalt-link" />
 						</Link>
 					</LayerCard>
 				))}
@@ -76,10 +73,10 @@ export function SettingsPage() {
 						href="https://github.com/nocoo/bogo"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="inline-flex items-center gap-1 text-sm text-basalt-primary hover:underline"
+						className="inline-flex items-center gap-1 text-basalt-base text-basalt-link hover:underline"
 					>
 						GitHub
-						<ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
+						<ArrowUpRight className="h-4 w-4" />
 					</a>
 				</LayerCard>
 			</SectionRule>

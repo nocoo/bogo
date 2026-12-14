@@ -1,5 +1,7 @@
 import type { CustomFieldDefinition, FieldType, UpdateFieldDefInput } from "@bogo/shared";
-import { Button, Input, LayerCard } from "@nocoo/basalt";
+import { Button, Checkbox, Input, LayerCard } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { Empty } from "@nocoo/basalt/components/empty";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import {
 	Select,
@@ -8,7 +10,16 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@nocoo/basalt/components/select";
-import { ChevronDown, ChevronUp, Loader2, Pencil, Plus, Trash2, X } from "@nocoo/basalt/icons";
+import {
+	ChevronDown,
+	ChevronUp,
+	ListTree,
+	Loader2,
+	Pencil,
+	Plus,
+	Trash2,
+	X,
+} from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
 import type { FieldDefsVM } from "../../viewmodels/field/use-field-defs.js";
 
@@ -33,9 +44,12 @@ export function FieldDefsManager({ vm }: { vm: FieldDefsVM }) {
 
 	if (vm.error) {
 		return (
-			<div className="rounded-lg bg-basalt-destructive/10 p-4 text-sm text-basalt-danger">
-				Failed to load field definitions: {vm.error.message}
-			</div>
+			<Banner
+				tone="danger"
+				role="alert"
+				title="Failed to load field definitions"
+				description={vm.error.message}
+			/>
 		);
 	}
 
@@ -68,12 +82,14 @@ export function FieldDefsManager({ vm }: { vm: FieldDefsVM }) {
 				)}
 
 				{vm.defs.length === 0 && !showCreate && (
-					<p className="py-4 text-center text-sm text-basalt-muted-foreground">
-						No custom fields defined yet
-					</p>
+					<Empty
+						icon={<ListTree />}
+						title="No custom fields yet"
+						description="Create custom fields to capture profile attributes."
+					/>
 				)}
 
-				<div className="space-y-2">
+				<div className="divide-y divide-basalt-border/60">
 					{vm.defs.map((def, idx) => (
 						<FieldDefRow
 							key={def.id}
@@ -157,17 +173,17 @@ function CreateFieldForm({
 	}, [name, fieldType, options, required, showOnChart, onSubmit]);
 
 	return (
-		<LayerCard className="p-3 space-y-3">
+		<LayerCard.Well className="p-3 space-y-3">
 			<div className="flex items-center justify-between">
-				<span className="text-xs font-medium text-basalt-foreground">New Field</span>
+				<span className="text-basalt-sm font-medium text-basalt-foreground">New Field</span>
 				<Button
 					variant="ghost"
-					size="icon"
+					size="icon-sm"
 					onClick={onCancel}
-					className="h-6 w-6 text-basalt-muted-foreground hover:text-basalt-foreground"
+					className="text-basalt-muted-foreground hover:text-basalt-foreground"
 					aria-label="Cancel create"
 				>
-					<X className="h-4 w-4" />
+					<X className="size-basalt-icon" />
 				</Button>
 			</div>
 			<div className="grid gap-3 sm:grid-cols-2">
@@ -219,21 +235,27 @@ function CreateFieldForm({
 				</div>
 			)}
 			<div className="flex items-center gap-4">
-				<label className="flex items-center gap-2 text-xs text-basalt-muted-foreground">
-					<input
-						type="checkbox"
+				<label
+					htmlFor="create-field-required"
+					className="flex items-center gap-2 text-basalt-sm text-basalt-muted-foreground cursor-pointer"
+				>
+					<Checkbox
+						id="create-field-required"
+						size="sm"
 						checked={required}
-						onChange={(e) => setRequired(e.target.checked)}
-						className="rounded border-basalt-border"
+						onCheckedChange={(checked) => setRequired(checked === true)}
 					/>
 					Required
 				</label>
-				<label className="flex items-center gap-2 text-xs text-basalt-muted-foreground">
-					<input
-						type="checkbox"
+				<label
+					htmlFor="create-field-chart"
+					className="flex items-center gap-2 text-basalt-sm text-basalt-muted-foreground cursor-pointer"
+				>
+					<Checkbox
+						id="create-field-chart"
+						size="sm"
 						checked={showOnChart}
-						onChange={(e) => setShowOnChart(e.target.checked)}
-						className="rounded border-basalt-border"
+						onCheckedChange={(checked) => setShowOnChart(checked === true)}
 					/>
 					Show on chart
 				</label>
@@ -249,14 +271,14 @@ function CreateFieldForm({
 					loading={isCreating}
 					size="sm"
 				>
-					<Plus className="h-3 w-3" strokeWidth={2} />
+					<Plus className="size-basalt-icon-sm" />
 					{isCreating ? "Creating..." : "Create"}
 				</Button>
 				<Button variant="ghost" size="sm" onClick={onCancel}>
 					Cancel
 				</Button>
 			</div>
-		</LayerCard>
+		</LayerCard.Well>
 	);
 }
 
@@ -326,32 +348,35 @@ function FieldDefRow({
 	}, [editOptions, def.id, def.options, onUpdate]);
 
 	return (
-		<LayerCard className="group px-3 py-2 space-y-1.5 ">
+		<div className="group rounded-basalt-md px-2 py-2.5 space-y-2 transition-colors hover:bg-basalt-hover">
 			<div className="flex items-center gap-2">
-				<div className="flex flex-col">
-					<button
-						type="button"
+				<div className="flex items-center gap-0.5">
+					<Button
+						variant="ghost"
+						size="icon-sm"
 						onClick={onMoveUp}
 						disabled={isFirst}
-						className="text-basalt-muted-foreground hover:text-basalt-foreground disabled:opacity-30 transition-colors"
+						className="text-basalt-muted-foreground hover:text-basalt-foreground"
 						aria-label={`Move ${def.name} up`}
 					>
-						<ChevronUp className="h-3 w-3" />
-					</button>
-					<button
-						type="button"
+						<ChevronUp className="size-basalt-icon" />
+					</Button>
+					<Button
+						variant="ghost"
+						size="icon-sm"
 						onClick={onMoveDown}
 						disabled={isLast}
-						className="text-basalt-muted-foreground hover:text-basalt-foreground disabled:opacity-30 transition-colors"
+						className="text-basalt-muted-foreground hover:text-basalt-foreground"
 						aria-label={`Move ${def.name} down`}
 					>
-						<ChevronDown className="h-3 w-3" />
-					</button>
+						<ChevronDown className="size-basalt-icon" />
+					</Button>
 				</div>
 				<div className="flex-1 min-w-0">
 					{editing ? (
 						<Input
 							type="text"
+							size="sm"
 							value={editName}
 							onChange={(e) => setEditName(e.target.value)}
 							onBlur={handleSave}
@@ -364,39 +389,41 @@ function FieldDefRow({
 									setEditing(false);
 								}
 							}}
-							className="w-full rounded border border-basalt-border bg-basalt-control px-2 py-1 text-sm text-basalt-foreground outline-none"
+							className="w-full"
 							autoFocus={true}
 							aria-label={`Edit name for ${def.name}`}
 						/>
 					) : (
-						<span className="text-sm text-basalt-foreground truncate">{def.name}</span>
+						<span className="text-basalt-base text-basalt-foreground truncate">{def.name}</span>
 					)}
 				</div>
 				{!editing && (
-					<button
-						type="button"
+					<Button
+						variant="ghost"
+						size="icon-sm"
 						onClick={() => setEditing(true)}
 						className="shrink-0 text-basalt-muted-foreground hover:text-basalt-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity"
 						aria-label={`Edit ${def.name}`}
 					>
-						<Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
-					</button>
+						<Pencil className="size-basalt-icon" />
+					</Button>
 				)}
-				<button
-					type="button"
+				<Button
+					variant="ghost"
+					size="icon-sm"
 					onClick={() => onRemove(def.id)}
 					disabled={isRemoving}
-					className="shrink-0 text-basalt-muted-foreground hover:text-basalt-danger disabled:opacity-50 transition-colors"
+					className="shrink-0 text-basalt-muted-foreground hover:text-basalt-danger"
 					aria-label={`Delete ${def.name}`}
 				>
 					{isRemoving ? (
-						<Loader2 className="h-4 w-4 animate-spin" />
+						<Loader2 className="size-basalt-icon animate-spin" />
 					) : (
-						<Trash2 className="h-4 w-4" strokeWidth={1.5} />
+						<Trash2 className="size-basalt-icon" />
 					)}
-				</button>
+				</Button>
 			</div>
-			<div className="flex flex-wrap items-center gap-x-4 gap-y-2 pl-6">
+			<div className="flex flex-wrap items-center gap-x-4 gap-y-2 pl-2">
 				<Select
 					value={def.fieldType}
 					onValueChange={(value) => handleTypeChange(value as FieldType)}
@@ -412,43 +439,52 @@ function FieldDefRow({
 						))}
 					</SelectContent>
 				</Select>
-				<label className="flex items-center gap-1.5 text-xs text-basalt-muted-foreground">
-					<input
-						type="checkbox"
+				<label
+					htmlFor={`field-required-${def.id}`}
+					className="flex items-center gap-1.5 text-basalt-sm text-basalt-muted-foreground cursor-pointer"
+				>
+					<Checkbox
+						id={`field-required-${def.id}`}
+						size="sm"
 						checked={def.required}
-						onChange={handleRequiredToggle}
-						className="rounded border-basalt-border"
+						onCheckedChange={handleRequiredToggle}
 						aria-label={`Required for ${def.name}`}
 					/>
 					Required
 				</label>
-				<label className="flex items-center gap-1.5 text-xs text-basalt-muted-foreground">
-					<input
-						type="checkbox"
+				<label
+					htmlFor={`field-chart-${def.id}`}
+					className="flex items-center gap-1.5 text-basalt-sm text-basalt-muted-foreground cursor-pointer"
+				>
+					<Checkbox
+						id={`field-chart-${def.id}`}
+						size="sm"
 						checked={def.showOnChart}
-						onChange={handleShowOnChartToggle}
-						className="rounded border-basalt-border"
+						onCheckedChange={handleShowOnChartToggle}
 						aria-label={`Show on chart for ${def.name}`}
 					/>
 					Show on chart
 				</label>
 				{def.options && (
-					<span className="text-xs text-basalt-muted-foreground">{def.options.length} options</span>
+					<span className="text-basalt-sm text-basalt-muted-foreground">
+						{def.options.length} options
+					</span>
 				)}
 			</div>
 			{def.fieldType === "select" && (
-				<div className="pl-6">
+				<div className="pl-2">
 					<Input
 						type="text"
+						size="sm"
 						value={editOptions}
 						onChange={(e) => setEditOptions(e.target.value)}
 						onBlur={handleOptionsBlur}
 						placeholder="Option 1, Option 2, ..."
-						className="h-8 w-full"
+						className="w-full"
 						aria-label={`Options for ${def.name}`}
 					/>
 				</div>
 			)}
-		</LayerCard>
+		</div>
 	);
 }

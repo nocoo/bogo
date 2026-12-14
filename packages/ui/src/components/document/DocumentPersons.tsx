@@ -67,13 +67,19 @@ export function DocumentPersons({
 			)}
 
 			{personsError && (
-				<div className="rounded-md bg-basalt-destructive/10 p-2 text-xs text-basalt-danger">
+				<div
+					role="alert"
+					className="rounded-basalt-md border border-basalt-danger/25 bg-basalt-danger-tint p-2 text-basalt-sm text-basalt-danger"
+				>
 					Failed to load associations: {personsError.message}
 				</div>
 			)}
 
 			{allPersonsError && (
-				<div className="rounded-md bg-basalt-destructive/10 p-2 text-xs text-basalt-danger">
+				<div
+					role="alert"
+					className="rounded-basalt-md border border-basalt-danger/25 bg-basalt-danger-tint p-2 text-basalt-sm text-basalt-danger"
+				>
 					Failed to load people: {allPersonsError.message}
 				</div>
 			)}

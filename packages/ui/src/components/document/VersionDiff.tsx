@@ -52,7 +52,10 @@ export function VersionDiff({
 
 	if (oldQ.error || newQ.error || !oldQ.data || !newQ.data) {
 		return (
-			<div className="rounded-md border border-basalt-destructive/30 bg-basalt-destructive/5 p-3 text-xs text-basalt-danger">
+			<div
+				role="alert"
+				className="rounded-basalt-md border border-basalt-danger/25 bg-basalt-danger-tint p-3 text-basalt-sm text-basalt-danger"
+			>
 				Failed to load version content.
 			</div>
 		);
@@ -73,7 +76,7 @@ export function VersionDiff({
 					<span className="text-basalt-muted-foreground">Title: </span>
 					<span className="line-through text-basalt-danger">{oldV.title}</span>
 					<span className="mx-1">→</span>
-					<span className="text-emerald-700 dark:text-emerald-400">{newV.title}</span>
+					<span className="text-basalt-success">{newV.title}</span>
 				</div>
 			)}
 			<Suspense

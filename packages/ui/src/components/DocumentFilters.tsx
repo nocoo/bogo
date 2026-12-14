@@ -102,7 +102,7 @@ export function DocumentFilters({
 						value={value.keyword}
 						onChange={(e) => patch({ keyword: e.target.value })}
 						placeholder="Search title…"
-						className="h-9 min-w-0 w-full"
+						className="min-w-0 w-full"
 					/>
 				</div>
 
@@ -133,15 +133,15 @@ export function DocumentFilters({
 							type="date"
 							value={value.dateFrom}
 							onChange={(e) => patch({ dateFrom: e.target.value })}
-							className="h-9 min-w-0 w-full"
+							className="min-w-0 w-full"
 							aria-label="Date from"
 						/>
-						<span className="text-basalt-muted-foreground text-xs shrink-0">to</span>
+						<span className="text-basalt-muted-foreground text-basalt-sm shrink-0">to</span>
 						<Input
 							type="date"
 							value={value.dateTo}
 							onChange={(e) => patch({ dateTo: e.target.value })}
-							className="h-9 min-w-0 w-full"
+							className="min-w-0 w-full"
 							aria-label="Date to"
 						/>
 					</div>
@@ -161,7 +161,7 @@ export function DocumentFilters({
 										key={tag.id}
 										type="button"
 										onClick={() => toggleTag(tag.id)}
-										className={`rounded-full transition-shadow ${isActive ? "ring-2 ring-basalt-primary ring-offset-2 ring-offset-basalt-card" : "hover:ring-2 hover:ring-basalt-border"}`}
+										className={`rounded-full transition-shadow ${isActive ? "ring-2 ring-basalt-link ring-offset-2 ring-offset-basalt-card" : "hover:ring-2 hover:ring-basalt-border"}`}
 										aria-pressed={isActive}
 										aria-label={`${isActive ? "Remove" : "Add"} tag filter ${tag.name}`}
 									>
@@ -187,10 +187,10 @@ export function DocumentFilters({
 										<button
 											type="button"
 											onClick={() => togglePerson(p.id)}
-											className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-xs transition-colors ${
+											className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-basalt-sm transition-colors ${
 												isActive
-													? "border-basalt-primary bg-basalt-primary/10 text-basalt-foreground"
-													: "border-basalt-border text-basalt-muted-foreground hover:border-basalt-primary/40 hover:text-basalt-foreground"
+													? "border-basalt-link bg-basalt-link/10 text-basalt-foreground"
+													: "border-basalt-border text-basalt-muted-foreground hover:border-basalt-link/40 hover:text-basalt-foreground"
 											}`}
 											aria-pressed={isActive}
 											aria-label={`${isActive ? "Remove" : "Add"} person filter ${p.name}`}
@@ -213,7 +213,7 @@ function FieldLabel({ label, htmlFor }: { label: string; htmlFor?: string }) {
 	return (
 		<label
 			htmlFor={htmlFor}
-			className="block text-[11px] font-medium uppercase tracking-wider text-basalt-muted-foreground"
+			className="block text-basalt-xs font-medium uppercase tracking-wider text-basalt-muted-foreground"
 		>
 			{label}
 		</label>

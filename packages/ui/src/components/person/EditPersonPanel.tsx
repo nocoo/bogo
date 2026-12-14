@@ -30,17 +30,17 @@ export function EditPersonPanel({
 	fieldValuesVm?: FieldValuesVM;
 }) {
 	return (
-		<LayerCard className="w-full shrink-0 p-4 shadow-lg sm:w-80">
+		<LayerCard className="w-full shrink-0 p-4 shadow-basalt-floating sm:w-80">
 			<div className="mb-3 flex items-center justify-between">
-				<h3 className="text-sm font-semibold text-basalt-foreground">Edit Person</h3>
+				<h3 className="text-basalt-base font-semibold text-basalt-foreground">Edit Person</h3>
 				<Button
 					variant="ghost"
-					size="icon"
+					size="icon-sm"
 					onClick={onClose}
-					className="h-7 w-7 text-basalt-muted-foreground hover:text-basalt-foreground"
+					className="text-basalt-muted-foreground hover:text-basalt-foreground"
 					aria-label="Close edit panel"
 				>
-					<X className="h-4 w-4" strokeWidth={1.5} />
+					<X className="size-basalt-icon" />
 				</Button>
 			</div>
 

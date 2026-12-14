@@ -9,6 +9,7 @@ import {
 	Button,
 	Dialog,
 	DialogContent,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 	DropdownMenu,
@@ -18,6 +19,8 @@ import {
 	Input,
 	LayerCard,
 } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { Empty } from "@nocoo/basalt/components/empty";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import {
 	Select,
@@ -224,12 +227,12 @@ export function TablePage() {
 
 	if (viewsError || gridError) {
 		return (
-			<div
-				className="rounded-lg border border-basalt-destructive/25 bg-basalt-destructive/5 p-4 text-sm text-basalt-danger"
+			<Banner
+				tone="danger"
 				role="alert"
-			>
-				Failed to load the people table. Please try again.
-			</div>
+				title="Failed to load the people table"
+				description="Please try again."
+			/>
 		);
 	}
 
@@ -295,7 +298,7 @@ export function TablePage() {
 							size="sm"
 							className={cn(
 								"shrink-0",
-								activeView?.id === view.id && "bg-basalt-secondary text-basalt-foreground",
+								activeView?.id === view.id && "bg-basalt-selected text-basalt-selected-foreground",
 							)}
 						>
 							<Link
@@ -303,11 +306,7 @@ export function TablePage() {
 								aria-current={activeView?.id === view.id ? "page" : undefined}
 							>
 								<span className="max-w-36 truncate">{view.name}</span>
-								{view.isDefault && (
-									<Badge variant="outline" className="text-[10px]">
-										Default
-									</Badge>
-								)}
+								{view.isDefault && <Badge variant="outline">Default</Badge>}
 							</Link>
 						</Button>
 					))}
@@ -520,12 +519,15 @@ export function TablePage() {
 			<LayerCard padding="none" className="min-h-64 min-w-0 flex-1 overflow-auto">
 				{loading && <p className="p-6 text-sm text-basalt-muted-foreground">Loading table…</p>}
 				{!loading && grid && grid.total === 0 && (
-					<div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-basalt-muted-foreground">
-						<p>No people yet.</p>
-						<Button asChild size="sm">
-							<Link to="/people">Go to People</Link>
-						</Button>
-					</div>
+					<Empty
+						title="No people yet"
+						description="Add people in the organization chart to populate this table."
+						action={
+							<Button asChild size="sm">
+								<Link to="/people">Go to People</Link>
+							</Button>
+						}
+					/>
 				)}
 				{!loading && grid && grid.total > 0 && (
 					<table className="data-table">
@@ -655,7 +657,7 @@ export function TablePage() {
 								autoFocus={true}
 							/>
 						</div>
-						<div className="mt-4 flex items-center justify-end gap-2">
+						<DialogFooter>
 							<Button variant="ghost" size="sm" onClick={closeCreateDialog}>
 								Cancel
 							</Button>
@@ -666,7 +668,7 @@ export function TablePage() {
 							>
 								Create
 							</Button>
-						</div>
+						</DialogFooter>
 					</DialogContent>
 				</Dialog>
 			) : null}

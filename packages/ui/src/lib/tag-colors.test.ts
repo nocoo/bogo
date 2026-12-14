@@ -41,4 +41,30 @@ describe("getTagColors", () => {
 			expect(hex).toMatch(/^#[0-9a-f]{6}$/);
 		}
 	});
+
+	it("returns dark-mode fallback and preset tokens", () => {
+		expect(getTagColors(null, "dark")).toEqual({
+			bg: "hsl(0 0% 18%)",
+			text: "hsl(0 0% 84%)",
+			border: "hsl(0 0% 28%)",
+		});
+		const blue = getTagColors("#3b82f6", "dark");
+		expect(blue.bg).toContain("hsl(");
+		expect(blue.text).toContain("hsl(");
+		expect(blue.border).toContain("hsl(");
+	});
+
+	it("computes high-contrast dark tokens for dark custom colors", () => {
+		const darkCustom = getTagColors("#111133", "dark");
+		expect(darkCustom.bg).toMatch(/^rgb\(/);
+		expect(darkCustom.text).toMatch(/^rgb\(/);
+		expect(darkCustom.border).toMatch(/^rgb\(/);
+		const match = darkCustom.text.match(/rgb\((\d+),(\d+),(\d+)\)/);
+		expect(match).not.toBeNull();
+		const sum = Number(match?.[1]) + Number(match?.[2]) + Number(match?.[3]);
+		expect(sum).toBeGreaterThan(255);
+
+		const brightCustom = getTagColors("#ffff00", "dark");
+		expect(brightCustom.text).toBe("rgb(255,255,0)");
+	});
 });
