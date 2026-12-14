@@ -12,9 +12,26 @@ test.beforeEach(async ({ page }) => {
 			tags: [],
 			updatedAt: "2026-09-10T08:00:00Z",
 		};
+		const person = {
+			id: "layout-person-root",
+			workspaceId: "layout-workspace",
+			name: "Ada Lovelace",
+			title: "Chief Executive Officer",
+			avatarUrl: null,
+			managerId: null,
+			dottedManagerId: null,
+			isRoot: true,
+			tags: [],
+			createdAt: "2026-09-10T08:00:00Z",
+			updatedAt: "2026-09-10T08:00:00Z",
+		};
 		let data: unknown = [];
 		if (path === "/api/workspaces") {
 			data = [{ id: document.workspaceId, name: "Layout workspace" }];
+		} else if (path === `/api/w/${document.workspaceId}/persons`) {
+			data = [person];
+		} else if (path === `/api/w/${document.workspaceId}/persons/${person.id}/documents`) {
+			data = [document];
 		} else if (path.endsWith(`/documents/${document.id}`)) {
 			data = document;
 		} else if (path.endsWith("/versions")) {
@@ -103,4 +120,65 @@ test("long mobile documents scroll inside the island and keep details reachable"
 	expect(await page.evaluate(() => window.scrollY)).toBe(0);
 	const island = page.locator("main [data-basalt-surface-root]");
 	expect(await island.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+});
+
+test("people chart detail panels leave unclipped clearance for floating shadows", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto("/people");
+	await page.getByText("Ada Lovelace", { exact: true }).click();
+
+	const editPanel = page.locator('[data-slot="edit-person-panel"]');
+	const docTimeline = page.locator('[data-slot="person-doc-timeline"]');
+	await expect(editPanel).toBeVisible();
+	await expect(docTimeline).toBeVisible();
+
+	const desktop = await page.evaluate(() => {
+		const canvas = document.querySelector(".person-tree")?.getBoundingClientRect();
+		const wrapper = document.querySelector('[data-slot="person-detail-panels"]');
+		const edit = document.querySelector('[data-slot="edit-person-panel"]')?.getBoundingClientRect();
+		const docs = document
+			.querySelector('[data-slot="person-doc-timeline"]')
+			?.getBoundingClientRect();
+		if (!canvas || !wrapper || !edit || !docs) throw new Error("People detail panels missing");
+		const style = getComputedStyle(wrapper);
+		return {
+			overflowX: style.overflowX,
+			overflowY: style.overflowY,
+			editTopInset: edit.top - canvas.top,
+			editLeftInset: edit.left - canvas.left,
+			editBottomInset: canvas.bottom - edit.bottom,
+			docsTopInset: docs.top - canvas.top,
+			docsRightInset: canvas.right - docs.right,
+			docsBottomInset: canvas.bottom - docs.bottom,
+		};
+	});
+
+	expect(desktop.overflowX).toBe("visible");
+	expect(desktop.overflowY).toBe("visible");
+	expect(desktop.editTopInset).toBeGreaterThanOrEqual(16);
+	expect(desktop.editLeftInset).toBeGreaterThanOrEqual(20);
+	expect(desktop.editBottomInset).toBeGreaterThanOrEqual(28);
+	expect(desktop.docsTopInset).toBeGreaterThanOrEqual(16);
+	expect(desktop.docsRightInset).toBeGreaterThanOrEqual(20);
+	expect(desktop.docsBottomInset).toBeGreaterThanOrEqual(28);
+
+	await page.setViewportSize({ width: 768, height: 800 });
+	const narrow = await page.evaluate(() => {
+		const wrapper = document.querySelector('[data-slot="person-detail-panels"]');
+		if (!wrapper) throw new Error("People detail wrapper missing");
+		const style = getComputedStyle(wrapper);
+		return {
+			paddingTop: Number.parseFloat(style.paddingTop),
+			paddingRight: Number.parseFloat(style.paddingRight),
+			paddingBottom: Number.parseFloat(style.paddingBottom),
+			paddingLeft: Number.parseFloat(style.paddingLeft),
+		};
+	});
+
+	expect(narrow.paddingTop).toBeGreaterThanOrEqual(12);
+	expect(narrow.paddingRight).toBeGreaterThanOrEqual(20);
+	expect(narrow.paddingBottom).toBeGreaterThanOrEqual(28);
+	expect(narrow.paddingLeft).toBeGreaterThanOrEqual(20);
 });

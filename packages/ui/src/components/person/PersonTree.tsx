@@ -197,7 +197,7 @@ function PersonTreeInner() {
 				<Controls showInteractive={false} />
 			</ReactFlow>
 
-			<div className="absolute top-3 left-3 z-10 flex items-center gap-2">
+			<div className="absolute top-4 left-4 z-10 flex items-center gap-2">
 				<Button onClick={() => setShowCreate(true)} variant="outline" aria-label="Add person">
 					<Plus className="h-4 w-4" />
 					Add
@@ -224,7 +224,7 @@ function PersonTreeInner() {
 			</div>
 
 			{showCreate && (
-				<div className="absolute top-14 inset-x-3 z-20 sm:right-auto">
+				<div className="absolute top-16 inset-x-4 z-20 sm:right-auto">
 					<CreatePersonDialog
 						persons={vm.persons}
 						onSubmit={handleCreate}
@@ -235,7 +235,10 @@ function PersonTreeInner() {
 			)}
 
 			{selectedPerson && (
-				<div className="absolute inset-x-3 top-14 bottom-3 z-10 flex flex-col items-end gap-3 overflow-y-auto lg:inset-x-auto lg:top-3 lg:right-3 lg:bottom-auto lg:max-h-[calc(100%-1.5rem)] lg:flex-row lg:items-start">
+				<div
+					data-slot="person-detail-panels"
+					className="absolute inset-x-0 top-13 bottom-0 z-10 flex flex-col items-end gap-4 overflow-y-auto px-5 pt-3 pb-8 sm:left-auto lg:pointer-events-none lg:top-4 lg:right-5 lg:bottom-8 lg:flex-row lg:items-start lg:overflow-visible lg:p-0"
+				>
 					<EditPersonPanel
 						person={selectedPerson}
 						persons={vm.persons}

@@ -30,8 +30,11 @@ export function EditPersonPanel({
 	fieldValuesVm?: FieldValuesVM;
 }) {
 	return (
-		<LayerCard className="w-full shrink-0 p-4 shadow-basalt-floating sm:w-80">
-			<div className="mb-3 flex items-center justify-between">
+		<LayerCard
+			data-slot="edit-person-panel"
+			className="pointer-events-auto flex w-full shrink-0 flex-col p-4 shadow-basalt-floating sm:w-80 lg:max-h-full"
+		>
+			<div className="mb-3 flex shrink-0 items-center justify-between">
 				<h3 className="text-basalt-base font-semibold text-basalt-foreground">Edit Person</h3>
 				<Button
 					variant="ghost"
@@ -44,17 +47,19 @@ export function EditPersonPanel({
 				</Button>
 			</div>
 
-			<PersonEditorForm
-				person={person}
-				persons={persons}
-				onUpdate={onUpdate}
-				onMove={onMove}
-				onRemove={onRemove}
-				isRemoving={isRemoving}
-				fieldDefs={fieldDefs}
-				fieldValuesVm={fieldValuesVm}
-				variant="panel"
-			/>
+			<div className="min-h-0 flex-1 overflow-y-auto -mx-2 px-2 py-0.5">
+				<PersonEditorForm
+					person={person}
+					persons={persons}
+					onUpdate={onUpdate}
+					onMove={onMove}
+					onRemove={onRemove}
+					isRemoving={isRemoving}
+					fieldDefs={fieldDefs}
+					fieldValuesVm={fieldValuesVm}
+					variant="panel"
+				/>
+			</div>
 		</LayerCard>
 	);
 }

@@ -46,8 +46,11 @@ export function PersonDocTimeline({
 	}, [documents]);
 
 	return (
-		<LayerCard className="w-full shrink-0 p-4 shadow-basalt-floating sm:w-72">
-			<div className="flex items-center justify-between mb-4">
+		<LayerCard
+			data-slot="person-doc-timeline"
+			className="pointer-events-auto flex w-full shrink-0 flex-col p-4 shadow-basalt-floating sm:w-72 lg:max-h-full"
+		>
+			<div className="mb-4 flex shrink-0 items-center justify-between">
 				<h3 className="text-basalt-base font-semibold text-basalt-foreground">Documents</h3>
 				<Button
 					variant="ghost"
@@ -60,7 +63,7 @@ export function PersonDocTimeline({
 				</Button>
 			</div>
 
-			<div className="max-h-[480px] overflow-y-auto -mr-2 pr-2">
+			<div className="min-h-0 flex-1 max-h-[480px] overflow-y-auto -mr-2 pr-2">
 				{isLoading && (
 					<div className="flex justify-center py-6">
 						<Loader2 className="h-4 w-4 animate-spin text-basalt-muted-foreground" />
