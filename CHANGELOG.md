@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.1 — 2026-12-19
+
+- chore: bump `base-ci` to `v2026.27` (default Node.js `26.15.1` for CVE-2026-143945).
+
 ## v1.1.0 — 2026-12-14
 
 ### Highlights
