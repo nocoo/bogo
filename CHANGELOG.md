@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.2 — 2026-12-19
+
+- chore: migrate to Bun `1.5.0` native tooling (`bun check`, `bun lint`, `bun fmt`, `bun test`, `bunfig.toml`), replace `.husky/` with `.githooks/`, remove Vitest/Biome/Turbo configs, and bump `base-ci` to `v2026.28`.
+
 ## v1.1.1 — 2026-12-19
 
 - chore: bump `base-ci` to `v2026.27` (default Node.js `26.15.1` for CVE-2026-143945).
