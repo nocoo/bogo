@@ -1,0 +1,23 @@
+[test]
+preload = ["./test-setup.ts"]
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+coverageDir = "./coverage"
+coveragePathIgnorePatterns = [
+	"**/node_modules/**",
+	"../shared/**",
+	"**/*.d.ts",
+	"**/*.test.ts",
+	"**/*.test.tsx",
+	"**/test-setup.ts",
+	"**/index.ts",
+	"**/types.ts",
+	"src/components/**",
+	"src/views/**",
+	"src/pages/**",
+	"src/contexts/**",
+	"src/app/**",
+	"src/main.tsx",
+	"src/App.tsx",
+	"src/app.tsx",
+]

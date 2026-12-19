@@ -1,5 +1,5 @@
 import type { D1Database, D1PreparedStatement, D1Result } from "@cloudflare/workers-types";
-import { vi } from "vitest";
+import { vi } from "bun:test";
 
 export interface MockD1 {
 	db: D1Database;

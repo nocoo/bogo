@@ -63,7 +63,7 @@ function discoverDeclaredRoutes(): Route[] {
 }
 
 function resolveImport(importPath: string): string | null {
-	let resolved = importPath.replace(/\.js$/, ".ts");
+	const resolved = importPath.replace(/\.js$/, ".ts");
 	if (!resolved.startsWith(".")) return null;
 	const full = join(WORKER_SRC, resolved);
 	try {

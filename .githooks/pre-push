@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# pre-push: L3 (Worker API E2E) + G2 (Security gate) + CLI E2E (conditional)
+set -euo pipefail
+
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=scripts/ensure-tools.sh
+source "$HOOK_DIR/../scripts/ensure-tools.sh"
+require_tool osv-scanner "dependency audit"
+require_tool gitleaks "secrets scanning"
+[ -f bun.lock ] || { echo "❌ bun.lock not found" >&2; exit 1; }
+
+TMPDIR_HOOK=$(mktemp -d -t bogo-prepush-XXXXXX)
+trap 'rm -rf "$TMPDIR_HOOK"' EXIT
+
+run_bg() {
+	local name="$1"
+	shift
+	( "$@" >"$TMPDIR_HOOK/$name.log" 2>&1; echo $? >"$TMPDIR_HOOK/$name.exit" ) &
+	eval "PID_$name=\$!"
+}
+
+wait_stage() {
+	local name="$1"
+	local pid_var="PID_$name"
+	local pid status
+	pid=${!pid_var}
+	wait "$pid" 2>/dev/null || true
+	status=$(cat "$TMPDIR_HOOK/$name.exit" 2>/dev/null || echo 1)
+	echo "━━━ $name (exit=$status) ━━━"
+	cat "$TMPDIR_HOOK/$name.log"
+	if [ "$status" -ne 0 ]; then
+		echo "❌ pre-push stage '$name' failed" >&2
+		exit "$status"
+	fi
+}
+
+# L3: Worker API E2E tests
+run_bg l3_e2e bun run test:e2e:worker
+
+# G2: Security scanning (osv-scanner + gitleaks unified)
+run_bg g2_security bun run gate:security
+
+# Clip YAML gate — verifies the repo-root clip.yaml still produces a
+# working CLI via `clip generate`. Uses the same BOGO_SKIP/REQUIRE
+# CLI E2E env knobs so local devs without clip installed keep the
+# soft-skip escape hatch and CI hard-fails.
+run_bg clip_yaml bun run gate:clip-yaml
+
+# Wait in declaration order
+wait_stage l3_e2e
+wait_stage g2_security
+wait_stage clip_yaml
+
+# CLI e2e (login + CRUD + revoke against a clip-generated bogo CLI).
+# Local default: run unless BOGO_SKIP_CLI_E2E is set (clip optional).
+# CI: must export BOGO_REQUIRE_CLI_E2E=1 so the skip toggle does not apply.
+if [ -n "${BOGO_REQUIRE_CLI_E2E-}" ] || [ -z "${BOGO_SKIP_CLI_E2E-}" ]; then
+	echo "━━━ cli_e2e ━━━"
+	bun run test:cli-e2e || {
+		echo "❌ pre-push stage 'cli_e2e' failed" >&2
+		exit 1
+	}
+else
+	echo "[pre-push] BOGO_SKIP_CLI_E2E set — skipping CLI e2e"
+fi
+
+echo "✔ pre-push passed (L3 + G2 + CLI e2e)"

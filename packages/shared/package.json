@@ -12,14 +12,11 @@
 		}
 	},
 	"scripts": {
-		"build": "tsc",
-		"typecheck": "tsc --noEmit",
-		"test": "vitest run",
-		"test:coverage": "vitest run --coverage",
-		"test:unit:coverage": "vitest run --coverage"
-	},
-	"devDependencies": {
-		"typescript": "^7.0.2"
+		"build": "bun build --library src/index.ts --outdir dist",
+		"typecheck": "bun check --no-script",
+		"test": "bun test",
+		"test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage",
+		"test:unit:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage"
 	},
 	"dependencies": {
 		"zod": "^4"

@@ -19,14 +19,7 @@
  */
 
 import { execSync } from "node:child_process";
-import {
-	chmodSync,
-	existsSync,
-	mkdirSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -73,10 +66,9 @@ mkdirSync(RAW_DIR, { recursive: true });
 
 const runner = resolveClipRunner();
 step(`clip generate (${runner.cmd} ${runner.args.join(" ")})`);
-execSync(
-	`${runner.cmd} ${runner.args.join(" ")} generate ${CLIP_YAML} --output ${RAW_DIR}`,
-	{ stdio: "inherit" },
-);
+execSync(`${runner.cmd} ${runner.args.join(" ")} generate ${CLIP_YAML} --output ${RAW_DIR}`, {
+	stdio: "inherit",
+});
 
 // 3. Version invariant
 step("Verifying clip.yaml version === @nocoo/bogo version");
@@ -98,10 +90,10 @@ execSync("bun install --no-save", { stdio: "inherit", cwd: RAW_DIR });
 
 step("bundling dist/index.js");
 mkdirSync(DIST_DIR, { recursive: true });
-execSync(
-	`bun build ${resolve(RAW_DIR, "src/index.ts")} --target=node --outfile=${DIST_ENTRY}`,
-	{ stdio: "inherit", cwd: RAW_DIR },
-);
+execSync(`bun build ${resolve(RAW_DIR, "src/index.ts")} --target=node --outfile=${DIST_ENTRY}`, {
+	stdio: "inherit",
+	cwd: RAW_DIR,
+});
 
 // Rewrite shebang from `bun` to `node` so it runs without a bun install.
 const built = readFileSync(DIST_ENTRY, "utf-8").replace(/^#!\s*\S+\s*\S*/, "#!/usr/bin/env node");

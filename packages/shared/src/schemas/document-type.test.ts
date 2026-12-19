@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { createDocTypeSchema, updateDocTypeSchema } from "./document-type.js";
 
 describe("document type schemas", () => {

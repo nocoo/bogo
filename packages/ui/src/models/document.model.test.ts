@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { documentKeys, documentModel } from "./document.model.js";
 
 const mockFetch = vi.fn();

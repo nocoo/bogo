@@ -1,5 +1,5 @@
 import type { LiveResponse } from "@bogo/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 const BASE = process.env.BOGO_E2E_BASE || "http://localhost:17036";
 

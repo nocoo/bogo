@@ -8,7 +8,7 @@ export async function liveRoute(c: Context<AppEnv>) {
 	const timestamp = new Date().toISOString();
 	const uptime = Math.round((Date.now() - bootedAt) / 1000);
 
-	let dbHealthy = false;
+	let dbHealthy: boolean;
 	try {
 		const row = await c.env.DB?.prepare("SELECT 1 AS probe").first<{ probe: number }>();
 		dbHealthy = row?.probe === 1;

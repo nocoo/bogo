@@ -1,8 +1,6 @@
-# pre-commit: L1 on the Git index snapshot (UT/coverage, types, lint, routes, pages, staged secrets)
-if [ -z "${BASH_VERSION-}" ]; then
-	exec bash "$0" "$@"
-fi
-set -o pipefail
+#!/usr/bin/env bash
+# pre-commit: staged fmt/lint/secrets + index snapshot typecheck, routes, pages, L1 unit coverage
+set -euo pipefail
 
 HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=scripts/ensure-tools.sh
@@ -40,16 +38,18 @@ trap "exit 130" INT
 trap "exit 143" TERM
 trap "exit 129" HUP
 
-# G2a: staged secrets are checked against the index before materialising the snapshot.
+# Fast staged checks against the index before materialising the snapshot.
 (
 	cd "$repo" || exit 1
-	gitleaks protect --staged --no-banner
+	bun fmt --staged --no-script
+	bun lint --staged --no-script --max-warnings=0
+	gitleaks git --staged --no-banner --redact
 )
 
 snapshot=$(mktemp -d "${TMPDIR:-/tmp}/bogo-index-XXXXXX")
 (
 	cd "$repo" || exit 1
-	git checkout-index --all --prefix="$snapshot/"
+	git checkout-index --all --force --prefix="$snapshot/"
 )
 
 if [ ! -d "$repo/node_modules" ]; then
@@ -94,12 +94,8 @@ for pkg_dir in "$repo/packages"/*; do
 	[ -d "$pkg_dir" ] || continue
 	wire_pkg_node_modules "${pkg_dir##*/}"
 done
-mkdir -p "$snapshot/.turbo"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
-export XDG_CACHE_HOME="$snapshot/.turbo/xdg-cache"
-export XDG_STATE_HOME="$snapshot/.turbo/xdg-state"
-export TURBO_CACHE_DIR="$snapshot/.turbo/cache"
 PATH="$snapshot/node_modules/.bin:$PATH"
 
 cd "$snapshot" || exit 1
@@ -137,18 +133,16 @@ wait_stage() {
 	fi
 }
 
-run_bg typecheck bun turbo typecheck
-run_bg biome_full bun run lint
+run_bg typecheck bun run typecheck
 run_bg routes bun run gate:routes
 run_bg pages bun run gate:pages
 
 wait_stage typecheck
-wait_stage biome_full
 wait_stage routes
 wait_stage pages
 
 echo "━━━ unit_cov ━━━"
-if ! bash scripts/check-coverage.sh 90 95; then
+if ! bash scripts/check-coverage.sh; then
 	echo "❌ pre-commit stage 'unit_cov' failed" >&2
 	exit 1
 fi

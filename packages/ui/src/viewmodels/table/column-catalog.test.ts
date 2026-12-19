@@ -1,5 +1,5 @@
 import type { CustomFieldDefinition } from "@bogo/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { builtinColumnMetas, resolveColumnMeta } from "./column-catalog.js";
 
 describe("column-catalog", () => {

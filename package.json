@@ -2,32 +2,34 @@
 	"name": "bogo",
 	"version": "1.1.1",
 	"private": true,
-	"packageManager": "bun@1.3.14",
+	"packageManager": "bun@1.5.0",
 	"workspaces": [
 		"packages/*"
 	],
 	"scripts": {
-		"start": "turbo dev",
-		"dev": "turbo dev",
-		"build": "turbo build --filter=@bogo/ui && bun run --cwd packages/worker build",
+		"start": "bun run dev",
+		"dev": "bun run --parallel --filter=@bogo/ui --filter=@bogo/worker dev",
+		"build": "bun run --cwd packages/shared build && bun run --cwd packages/ui build && bun run --cwd packages/worker build",
 		"deploy": "bun run build && bun run --cwd packages/worker deploy",
 		"deploy:check": "bun run --cwd packages/worker deploy:check",
-		"typecheck": "turbo typecheck",
-		"lint": "biome check --error-on-warnings .",
-		"lint:fix": "biome check --write .",
-		"test": "turbo test",
+		"typecheck": "bun run --cwd packages/shared typecheck && bun run --cwd packages/worker typecheck && bun run --cwd packages/ui typecheck",
+		"lint": "bun lint --no-script --max-warnings=0",
+		"lint:fix": "bun lint --no-script --fix",
+		"format": "bun fmt --check --no-script",
+		"format:write": "bun fmt --no-script",
+		"check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
+		"test": "bun run --cwd packages/shared test && bun run --cwd packages/worker test && bun run --cwd packages/ui test",
 		"test:unit:coverage": "bash scripts/check-coverage.sh",
+		"test:e2e:worker": "bun run --cwd packages/worker test:e2e",
 		"test:e2e:pw": "cd packages/ui && bunx playwright test",
 		"gate:routes": "bun run scripts/check-route-coverage.ts",
 		"gate:pages": "bun run scripts/check-page-coverage.ts",
 		"gate:clip-yaml": "bun run scripts/check-clip-yaml.ts",
 		"gate:security": "bun run scripts/run-security.ts",
 		"test:cli-e2e": "cd tests/cli-e2e && bun test",
-		"seed:local": "bun run scripts/seed-local.ts",
-		"prepare": "husky"
+		"seed:local": "bun run scripts/seed-local.ts"
 	},
 	"trustedDependencies": [
-		"@biomejs/biome",
 		"esbuild",
 		"workerd"
 	],
@@ -44,13 +46,7 @@
 		"tailwind-merge": "3.7.3"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
-		"@vitest/coverage-v8": "5.1.2",
 		"cf": "1.1.0",
-		"husky": "^9.1.0",
-		"picomatch": "^4.0.7",
-		"turbo": "^2.11.14",
-		"typescript": "^7.0.2",
-		"vitest": "5.1.2"
+		"picomatch": "^4.0.7"
 	}
 }

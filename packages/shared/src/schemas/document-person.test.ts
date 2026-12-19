@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { addDocPersonSchema } from "./document-person.js";
 
 describe("document-person schemas", () => {

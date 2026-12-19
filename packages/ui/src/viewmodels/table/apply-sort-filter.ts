@@ -44,7 +44,7 @@ function compareRaw(
 	if (emptyA) return 1; // always bottom
 	if (emptyB) return -1;
 
-	let cmp = 0;
+	let cmp: number;
 	if (kind === "number") {
 		const na = Number(a);
 		const nb = Number(b);

@@ -100,7 +100,6 @@ export function TablePage() {
 
 	// Reset drafts only when switching views — not when sort/filter PUT refreshes activeView
 	const activeViewId = activeView?.id;
-	// biome-ignore lint/correctness/useExhaustiveDependencies: only re-seed drafts on view id change
 	useEffect(() => {
 		if (!activeView) return;
 		setDraftColumns(activeView.columns as ColumnKey[]);
@@ -108,6 +107,7 @@ export function TablePage() {
 		setFilterError(null);
 		setConfigOpen(false);
 		setFiltersOpen(false);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- only re-seed drafts on view id change
 	}, [activeViewId]);
 
 	const columnMetas = useMemo(() => {

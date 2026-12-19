@@ -1,5 +1,5 @@
 import type { CustomFieldDefinition, Person, PersonTableView } from "@bogo/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { buildGrid } from "./apply-sort-filter.js";
 
 function person(partial: Partial<Person> & { id: string; name: string }): Person {

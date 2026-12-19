@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { createWorkspaceSchema, updateWorkspaceSchema } from "./workspace.js";
 
 describe("workspace schemas", () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import app from "../index.js";
 import { createMockD1 } from "../test-utils/mock-d1.js";
 import { detectCycle } from "./persons.js";

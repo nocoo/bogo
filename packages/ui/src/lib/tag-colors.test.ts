@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { getTagColors, PRESET_HEX_VALUES } from "./tag-colors.js";
 
 describe("getTagColors", () => {

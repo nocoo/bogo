@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { createTagSchema, updateTagSchema } from "./tag.js";
 
 describe("tag schemas", () => {

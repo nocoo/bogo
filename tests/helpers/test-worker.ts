@@ -61,8 +61,7 @@ export function assertTestMarker(persistDir: string): void {
 	const db = openSqlite(findLocalD1Sqlite(persistDir));
 	try {
 		const row = db.prepare("SELECT value FROM _test_marker WHERE key='env'").get() as
-			| { value?: string }
-			| undefined;
+			{ value?: string } | undefined;
 		if (row?.value !== "test") {
 			throw new Error("Test database marker mismatch");
 		}

@@ -1,5 +1,5 @@
 import { BOGO_VERSION, type LiveResponse } from "@bogo/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import app from "./index";
 
 describe("worker app", () => {

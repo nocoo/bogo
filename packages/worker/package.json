@@ -7,12 +7,11 @@
 		"dev": "cf dev -- --host 127.0.0.1 --port 37036 --strictPort",
 		"build": "cf build",
 		"cf:typegen": "cf workers types",
-		"typecheck": "cf workers types && tsc --noEmit",
-		"test": "vitest run",
-		"test:coverage": "vitest run --coverage",
-		"test:unit:coverage": "vitest run --coverage",
-		"test:integration": "vitest run --config vitest.integration.config.ts",
-		"test:e2e": "vitest run --config vitest.e2e.config.ts",
+		"typecheck": "cf workers types && bun check --no-script",
+		"test": "bun test src test/e2e/helpers test/seeds",
+		"test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src test/e2e/helpers test/seeds",
+		"test:unit:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src test/e2e/helpers test/seeds",
+		"test:e2e": "bun run test/e2e/run.ts",
 		"deploy": "cf deploy --prebuilt",
 		"deploy:check": "cf deploy --prebuilt --dry-run"
 	},
@@ -24,9 +23,8 @@
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "2.0.3",
 		"@cloudflare/workers-types": "5.20261210.1",
-		"@types/bun": "1.4.5",
+		"@types/bun": "1.5.0",
 		"cf": "1.1.0",
-		"typescript": "^7.0.2",
 		"vite": "8.4.2"
 	}
 }

@@ -1,5 +1,5 @@
 import type { Context, Next } from "hono";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { createMockD1, type MockD1 } from "../test-utils/mock-d1";
 import type { AppEnv } from "../types.js";
 import { sha256Hex } from "../utils/hash";

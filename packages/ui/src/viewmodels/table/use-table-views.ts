@@ -11,7 +11,7 @@ export function useTableViews(selectedViewId: string | null) {
 
 	const listQuery = useQuery(tableViewModel.listQueryOptions(wid));
 
-	const views = listQuery.data ?? [];
+	const views = useMemo(() => listQuery.data ?? [], [listQuery.data]);
 	const defaultView = useMemo(() => views.find((v) => v.isDefault) ?? views[0] ?? null, [views]);
 
 	const activeView = useMemo(() => {

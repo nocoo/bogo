@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { createFieldDefSchema, setFieldValueSchema, updateFieldDefSchema } from "./custom-field.js";
 
 describe("custom field schemas", () => {

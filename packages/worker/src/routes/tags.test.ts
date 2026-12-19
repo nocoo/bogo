@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import app from "../index.js";
 import { createMockD1, createSequenceD1 } from "../test-utils/mock-d1.js";
 
@@ -285,7 +285,7 @@ describe("tag routes", () => {
 
 		it("returns 409 on duplicate name", async () => {
 			const { db } = createSequenceD1([{ type: "run", value: null }]);
-			const prep = db.prepare as ReturnType<typeof import("vitest").vi.fn>;
+			const prep = db.prepare as ReturnType<typeof vi.fn>;
 			prep.mockImplementation(() => ({
 				bind: () => ({
 					run: async () => {
@@ -339,7 +339,7 @@ describe("tag routes", () => {
 
 		it("rethrows non-unique errors on update", async () => {
 			const { db } = createSequenceD1([{ type: "run", value: null }]);
-			const prep = db.prepare as ReturnType<typeof import("vitest").vi.fn>;
+			const prep = db.prepare as ReturnType<typeof vi.fn>;
 			prep.mockImplementation(() => ({
 				bind: () => ({
 					run: async () => {
@@ -427,7 +427,7 @@ describe("tag routes", () => {
 				{ type: "first", value: { scope: "document" } },
 				{ type: "run", value: null },
 			]);
-			const stmt = (db.prepare as ReturnType<typeof import("vitest").vi.fn>).mock.results;
+			const stmt = (db.prepare as ReturnType<typeof vi.fn>).mock.results;
 			const lastStmt = stmt[stmt.length - 1]?.value;
 			if (lastStmt?.bind) {
 				lastStmt.bind.mockReturnValue({
@@ -442,7 +442,7 @@ describe("tag routes", () => {
 				{ type: "first", value: { scope: "document" } },
 				{ type: "run", value: null },
 			]);
-			const prep = db2.prepare as ReturnType<typeof import("vitest").vi.fn>;
+			const prep = db2.prepare as ReturnType<typeof vi.fn>;
 			let callIdx = 0;
 			prep.mockImplementation(() => {
 				callIdx++;
@@ -530,7 +530,7 @@ describe("tag routes", () => {
 				{ type: "first", value: { scope: "person" } },
 				{ type: "run", value: null },
 			]);
-			const prep = db.prepare as ReturnType<typeof import("vitest").vi.fn>;
+			const prep = db.prepare as ReturnType<typeof vi.fn>;
 			let callIdx = 0;
 			prep.mockImplementation(() => {
 				callIdx++;

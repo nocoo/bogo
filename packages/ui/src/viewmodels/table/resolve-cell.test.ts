@@ -1,5 +1,5 @@
 import type { CustomFieldDefinition, Person } from "@bogo/shared";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { indexFieldValues, indexPersons, resolveCell, utcDay } from "./resolve-cell.js";
 
 afterEach(() => {

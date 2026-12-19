@@ -1,5 +1,5 @@
 import type { CustomFieldDefinition } from "@bogo/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { ColumnMeta } from "./column-catalog.js";
 import { validateFilterDraft, validateFilterValue } from "./validate-filter-draft.js";
 

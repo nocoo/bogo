@@ -519,7 +519,7 @@ function MarkdownPreview({ content }: { content: string }) {
 		<article
 			className="markdown-surface min-h-[22rem] w-full flex-1 overflow-y-auto lg:min-h-0"
 			aria-label="Markdown preview"
-			// biome-ignore lint/security/noDangerouslySetInnerHtml: trusted markdown from user input only
+			// eslint-disable-next-line react/no-danger -- trusted markdown from user input only
 			dangerouslySetInnerHTML={{ __html: html }}
 		/>
 	);

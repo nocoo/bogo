@@ -41,9 +41,7 @@ function discoverClientRoutes(): Page[] {
 
 	let pageFiles: string[];
 	try {
-		pageFiles = readdirSync(PAGES_DIR).filter(
-			(f) => f.endsWith(".tsx") && !f.includes(".test."),
-		);
+		pageFiles = readdirSync(PAGES_DIR).filter((f) => f.endsWith(".tsx") && !f.includes(".test."));
 	} catch {
 		return [];
 	}

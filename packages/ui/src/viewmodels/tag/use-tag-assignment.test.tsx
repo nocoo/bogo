@@ -2,7 +2,7 @@ import { toast } from "@nocoo/basalt/components/toast";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { useWorkspaceContext, WorkspaceProvider } from "../../contexts/workspace-context.js";
 import { useTagAssignment } from "./use-tag-assignment.js";
 
@@ -64,7 +64,7 @@ describe("useTagAssignment", () => {
 		act(() => result.current.vm.assign("tag-1", "doc-1"));
 
 		await waitFor(() => expect(mockFetch).toHaveBeenCalled());
-		const url = mockFetch.mock.calls.find((c) => c[0].includes("/tags/"))?.[0];
+		const url = mockFetch.mock.calls.find((c: unknown[]) => String(c[0]).includes("/tags/"))?.[0];
 		expect(url).toContain("/tags/tag-1/documents/doc-1");
 	});
 
@@ -77,7 +77,7 @@ describe("useTagAssignment", () => {
 		act(() => result.current.vm.unassign("tag-1", "doc-1"));
 
 		await waitFor(() => expect(mockFetch).toHaveBeenCalled());
-		const call = mockFetch.mock.calls.find((c) => c[0].includes("/tags/"));
+		const call = mockFetch.mock.calls.find((c: unknown[]) => String(c[0]).includes("/tags/"));
 		expect(call?.[0]).toContain("/tags/tag-1/documents/doc-1");
 		expect(call?.[1]?.method).toBe("DELETE");
 	});
@@ -91,7 +91,7 @@ describe("useTagAssignment", () => {
 		act(() => result.current.vm.assign("tag-2", "p-1"));
 
 		await waitFor(() => expect(mockFetch).toHaveBeenCalled());
-		const url = mockFetch.mock.calls.find((c) => c[0].includes("/tags/"))?.[0];
+		const url = mockFetch.mock.calls.find((c: unknown[]) => String(c[0]).includes("/tags/"))?.[0];
 		expect(url).toContain("/tags/tag-2/persons/p-1");
 	});
 

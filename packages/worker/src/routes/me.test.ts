@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import app from "../index";
 import type { AppEnv } from "../types";
 import { AUTHOR_PROFILE_ENDPOINT, emailSha256Hex } from "../utils/author-profile";
@@ -36,10 +36,10 @@ describe("GET /api/me", () => {
 		expect(body.data).toEqual({ email: "dev@localhost", name: null, avatar: null });
 
 		const hash = await emailSha256Hex("dev@localhost");
-		expect(mockedFetch()).toHaveBeenCalledWith(
-			`${AUTHOR_PROFILE_ENDPOINT}?hash=${hash}`,
-			expect.objectContaining({ signal: expect.any(AbortSignal) }),
-		);
+		expect(mockedFetch()).toHaveBeenCalledTimes(1);
+		const [url, init] = mockedFetch().mock.calls[0] as [string, RequestInit];
+		expect(url).toBe(`${AUTHOR_PROFILE_ENDPOINT}?hash=${hash}`);
+		expect(init.signal).toBeInstanceOf(AbortSignal);
 	});
 
 	it("passes through a published name and avatar", async () => {

@@ -1,5 +1,5 @@
 import type { CustomFieldDefinition, CustomFieldValue, Person } from "@bogo/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { buildPersonPreview, formatPreviewFieldValue } from "./use-person-preview.js";
 
 const WEI: Person = {

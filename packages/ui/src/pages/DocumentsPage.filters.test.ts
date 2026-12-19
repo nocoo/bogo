@@ -1,5 +1,5 @@
 import type { Document } from "@bogo/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { EMPTY_FILTERS } from "../components/DocumentFilters.js";
 import { applyFilters } from "./DocumentsPage.js";
 

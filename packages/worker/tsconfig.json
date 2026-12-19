@@ -13,5 +13,5 @@
 		}
 	},
 	"include": ["src/**/*.ts", ".cloudflare/types/index.d.ts"],
-	"exclude": ["node_modules", "dist", "test", "src/**/*.test.ts"]
+	"exclude": ["node_modules", "dist", "test", "src/**/*.test.ts", "src/test-utils"]
 }
