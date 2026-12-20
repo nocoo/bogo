@@ -46,7 +46,7 @@
 		"tailwind-merge": "3.7.3"
 	},
 	"devDependencies": {
-		"cf": "1.1.0",
+		"cf": "1.2.0",
 		"picomatch": "^4.0.7"
 	}
 }
