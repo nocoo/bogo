@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.3 — 2026-12-20
+
+- chore: upgrade `@nocoo/basalt` from `^3.6.3` to `^3.7.0`, adopt `SidebarDrawer`, `SidebarProvider` `storageKey`, `SidebarSearch` `registerShortcut`, and structured `SidebarItem`.
+
 ## v1.1.2 — 2026-12-19
 
 - chore: migrate to Bun `1.5.0` native tooling (`bun check`, `bun lint`, `bun fmt`, `bun test`, `bunfig.toml`), replace `.husky/` with `.githooks/`, remove Vitest/Biome/Turbo configs, and bump `base-ci` to `v2026.28`.

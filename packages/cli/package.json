@@ -1,6 +1,6 @@
 {
 	"name": "@nocoo/bogo",
-	"version": "1.1.2",
+	"version": "1.1.3",
 	"description": "Command-line companion for bogo (https://bogo.hexly.ai) — generated from clip.yaml",
 	"type": "module",
 	"bin": {
