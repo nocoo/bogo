@@ -11,7 +11,6 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@nocoo/basalt";
-import { Empty } from "@nocoo/basalt/components/empty";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { Check, Pencil, Plus, Tags, Trash2, X } from "@nocoo/basalt/icons";
 import { useState } from "react";
@@ -54,103 +53,105 @@ export function TagsSettingsPage() {
 					<TabsTrigger value="person">Person Tags</TabsTrigger>
 				</TabsList>
 				<TabsContent value={scope} className="mt-4">
-					<LayerCard className="space-y-3">
-						{vm.isLoading ? (
+					{vm.isLoading ? (
+						<LayerCard>
 							<LayerCard.Loading label="Loading tags" />
-						) : vm.error ? (
+						</LayerCard>
+					) : vm.error ? (
+						<LayerCard>
 							<p className="text-sm text-basalt-danger" role="alert">
 								Failed to load tags: {vm.error.message}
 							</p>
-						) : (
-							<>
-								{editingId === "new" && (
+						</LayerCard>
+					) : vm.tags.length === 0 && editingId !== "new" ? (
+						<LayerCard>
+							<LayerCard.Empty
+								icon={<Tags />}
+								title="No tags yet"
+								description="No tags defined for this scope yet."
+							/>
+						</LayerCard>
+					) : (
+						<LayerCard className="space-y-3">
+							{editingId === "new" && (
+								<TagForm
+									scope={scope}
+									onSubmit={(name, color) => {
+										vm.create({ name, scope, color });
+										setEditingId(null);
+									}}
+									onCancel={() => setEditingId(null)}
+								/>
+							)}
+							{vm.tags.map((tag) =>
+								editingId === tag.id ? (
 									<TagForm
+										key={tag.id}
 										scope={scope}
+										initialTag={tag}
 										onSubmit={(name, color) => {
-											vm.create({ name, scope, color });
+											vm.update(tag.id, { name, color });
 											setEditingId(null);
 										}}
 										onCancel={() => setEditingId(null)}
 									/>
-								)}
-								{vm.tags.length === 0 && editingId !== "new" && (
-									<Empty
-										icon={<Tags />}
-										title="No tags yet"
-										description="No tags defined for this scope yet."
-									/>
-								)}
-								{vm.tags.map((tag) =>
-									editingId === tag.id ? (
-										<TagForm
-											key={tag.id}
-											scope={scope}
-											initialTag={tag}
-											onSubmit={(name, color) => {
-												vm.update(tag.id, { name, color });
-												setEditingId(null);
+								) : deletingId === tag.id ? (
+									<div
+										key={tag.id}
+										className="flex flex-wrap items-center gap-2 rounded-basalt-md bg-basalt-danger-tint p-3"
+									>
+										<span className="min-w-0 flex-1 break-words text-sm">
+											Delete &quot;{tag.name}&quot;?
+										</span>
+										<Button
+											size="sm"
+											variant="destructive"
+											disabled={vm.isRemoving}
+											onClick={() => {
+												vm.remove(tag.id);
+												setDeletingId(null);
 											}}
-											onCancel={() => setEditingId(null)}
-										/>
-									) : deletingId === tag.id ? (
-										<div
-											key={tag.id}
-											className="flex flex-wrap items-center gap-2 rounded-lg bg-basalt-danger-tint p-3"
 										>
-											<span className="min-w-0 flex-1 break-words text-sm">
-												Delete &quot;{tag.name}&quot;?
-											</span>
-											<Button
-												size="sm"
-												variant="destructive"
-												disabled={vm.isRemoving}
-												onClick={() => {
-													vm.remove(tag.id);
-													setDeletingId(null);
-												}}
-											>
-												Confirm
-											</Button>
-											<Button size="sm" variant="ghost" onClick={() => setDeletingId(null)}>
-												Cancel
-											</Button>
-										</div>
-									) : (
-										<div
-											key={tag.id}
-											className="flex items-center gap-2 rounded-basalt-md px-3 py-2 transition-colors hover:bg-basalt-hover"
+											Confirm
+										</Button>
+										<Button size="sm" variant="ghost" onClick={() => setDeletingId(null)}>
+											Cancel
+										</Button>
+									</div>
+								) : (
+									<div
+										key={tag.id}
+										className="flex items-center gap-2 rounded-basalt-md px-3 py-2 transition-colors hover:bg-basalt-hover"
+									>
+										<TagBadge name={tag.name} color={tag.color} />
+										<span
+											className="ml-auto text-xs tabular-nums text-basalt-muted-foreground"
+											title="Assigned items"
 										>
-											<TagBadge name={tag.name} color={tag.color} />
-											<span
-												className="ml-auto text-xs tabular-nums text-basalt-muted-foreground"
-												title="Assigned items"
-											>
-												{tag.assignedCount}
-											</span>
-											<Button
-												variant="ghost"
-												size="icon"
-												className="h-8 w-8"
-												aria-label={`Edit ${tag.name}`}
-												onClick={() => setEditingId(tag.id)}
-											>
-												<Pencil className="h-4 w-4" strokeWidth={1.5} />
-											</Button>
-											<Button
-												variant="ghost"
-												size="icon"
-												className="h-8 w-8 text-basalt-muted-foreground hover:text-basalt-danger"
-												aria-label={`Delete ${tag.name}`}
-												onClick={() => setDeletingId(tag.id)}
-											>
-												<Trash2 className="h-4 w-4" strokeWidth={1.5} />
-											</Button>
-										</div>
-									),
-								)}
-							</>
-						)}
-					</LayerCard>
+											{tag.assignedCount}
+										</span>
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											aria-label={`Edit ${tag.name}`}
+											onClick={() => setEditingId(tag.id)}
+										>
+											<Pencil className="h-4 w-4" strokeWidth={1.5} />
+										</Button>
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											className="text-basalt-muted-foreground hover:text-basalt-danger"
+											aria-label={`Delete ${tag.name}`}
+											onClick={() => setDeletingId(tag.id)}
+										>
+											<Trash2 className="h-4 w-4" strokeWidth={1.5} />
+										</Button>
+									</div>
+								),
+							)}
+						</LayerCard>
+					)}
 				</TabsContent>
 			</Tabs>
 		</div>
@@ -171,7 +172,7 @@ function TagForm({
 	const [name, setName] = useState(initialTag?.name ?? "");
 	const [color, setColor] = useState(initialTag?.color ?? null);
 	return (
-		<LayerCard.Well className="p-3">
+		<LayerCard.Well outlined>
 			<form
 				className="flex flex-wrap items-center gap-2"
 				onSubmit={(event) => {
@@ -201,8 +202,7 @@ function TagForm({
 				</Button>
 				<Button
 					variant="ghost"
-					size="icon"
-					className="h-8 w-8"
+					size="icon-sm"
 					onClick={onCancel}
 					aria-label={initialTag ? "Cancel edit" : "Cancel create"}
 				>
@@ -231,31 +231,38 @@ function ColorPicker({
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
-				<Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Pick color">
+				<Button variant="ghost" size="icon" aria-label="Pick color">
 					<span
-						className="h-5 w-5 rounded-full border border-basalt-border bg-basalt-muted"
+						className="h-5 w-5 rounded-basalt-full border border-basalt-border bg-basalt-muted"
 						style={value ? { backgroundColor: value } : undefined}
 					/>
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent align="start" className="w-56 p-3" aria-label="Tag color">
+			<PopoverContent align="start" className="w-60" aria-label="Tag color">
 				<div className="grid grid-cols-6 gap-2">
-					<button
-						type="button"
+					<Button
+						variant={value === null ? "secondary" : "ghost"}
+						size="icon-sm"
 						onClick={() => pick(null)}
-						className="h-6 w-6 rounded-full border border-basalt-border bg-basalt-muted"
 						aria-label="No color"
-					/>
+						aria-pressed={value === null}
+					>
+						<span className="h-5 w-5 rounded-basalt-full border border-basalt-border bg-basalt-muted" />
+					</Button>
 					{PRESET_HEX_VALUES.map((hex) => (
-						<button
+						<Button
 							key={hex}
-							type="button"
+							variant={value === hex ? "secondary" : "ghost"}
+							size="icon-sm"
 							onClick={() => pick(hex)}
-							className={`h-6 w-6 rounded-full border border-basalt-border ${value === hex ? "ring-2 ring-basalt-foreground ring-offset-2 ring-offset-basalt-control" : ""}`}
-							style={{ backgroundColor: hex }}
 							aria-label={`Color ${hex}`}
 							aria-pressed={value === hex}
-						/>
+						>
+							<span
+								className="h-5 w-5 rounded-basalt-full border border-basalt-border"
+								style={{ backgroundColor: hex }}
+							/>
+						</Button>
 					))}
 				</div>
 				<div className="mt-3 flex items-center gap-2">
@@ -273,9 +280,8 @@ function ColorPicker({
 						}}
 					/>
 					<Button
-						size="icon"
+						size="icon-sm"
 						variant="outline"
-						className="h-8 w-8 shrink-0"
 						disabled={!isValidHex}
 						onClick={() => pick(hexInput.toLowerCase())}
 						aria-label="Apply custom color"

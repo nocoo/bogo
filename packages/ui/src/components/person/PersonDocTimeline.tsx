@@ -3,7 +3,7 @@ import { Button, LayerCard } from "@nocoo/basalt";
 import { Loader2, X } from "@nocoo/basalt/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
 import { useWorkspaceContext } from "@/contexts/workspace-context.js";
 import { personModel } from "@/models/person.model.js";
 import { useDocTypes } from "@/viewmodels/document/use-doc-types.js";
@@ -18,7 +18,6 @@ export function PersonDocTimeline({
 }) {
 	const { workspaceId } = useWorkspaceContext();
 	const wid = workspaceId ?? "";
-	const navigate = useNavigate();
 
 	const { data: documents, isLoading } = useQuery(personModel.documentsQueryOptions(wid, personId));
 	const docTypesVm = useDocTypes();
@@ -48,22 +47,16 @@ export function PersonDocTimeline({
 	return (
 		<LayerCard
 			data-slot="person-doc-timeline"
-			className="pointer-events-auto flex w-full shrink-0 flex-col p-4 shadow-basalt-floating sm:w-72 lg:max-h-full"
+			className="pointer-events-auto flex w-full shrink-0 flex-col sm:w-72 lg:max-h-full"
 		>
 			<div className="mb-4 flex shrink-0 items-center justify-between">
 				<h3 className="text-basalt-base font-semibold text-basalt-foreground">Documents</h3>
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					onClick={onClose}
-					className="text-basalt-muted-foreground hover:text-basalt-foreground"
-					aria-label="Close timeline"
-				>
+				<Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close timeline">
 					<X className="size-basalt-icon" />
 				</Button>
 			</div>
 
-			<div className="min-h-0 flex-1 max-h-[480px] overflow-y-auto -mr-2 pr-2">
+			<div className="-mr-2 min-h-0 max-h-120 flex-1 overflow-y-auto pr-2">
 				{isLoading && (
 					<div className="flex justify-center py-6">
 						<Loader2 className="h-4 w-4 animate-spin text-basalt-muted-foreground" />
@@ -71,7 +64,7 @@ export function PersonDocTimeline({
 				)}
 
 				{!isLoading && documents?.length === 0 && (
-					<p className="text-sm text-basalt-muted-foreground text-center py-6">No documents</p>
+					<p className="py-6 text-center text-sm text-basalt-muted-foreground">No documents</p>
 				)}
 
 				{!isLoading && documents && documents.length > 0 && (
@@ -84,7 +77,6 @@ export function PersonDocTimeline({
 										key={doc.id}
 										doc={doc}
 										type={doc.typeId ? typeById.get(doc.typeId) : undefined}
-										onClick={() => navigate(`/documents/${doc.id}`)}
 									/>
 								))}
 							</div>
@@ -97,11 +89,7 @@ export function PersonDocTimeline({
 										{(i === 0 || dated[i - 1].eventDate !== doc.eventDate) && (
 											<SectionLabel label={doc.eventDate ?? ""} />
 										)}
-										<DocCard
-											doc={doc}
-											type={doc.typeId ? typeById.get(doc.typeId) : undefined}
-											onClick={() => navigate(`/documents/${doc.id}`)}
-										/>
+										<DocCard doc={doc} type={doc.typeId ? typeById.get(doc.typeId) : undefined} />
 									</div>
 								))}
 							</div>
@@ -115,28 +103,19 @@ export function PersonDocTimeline({
 
 function SectionLabel({ label }: { label: string }) {
 	return (
-		<div className="text-basalt-xs font-medium uppercase tracking-wider text-basalt-muted-foreground pt-1">
+		<div className="pt-1 text-basalt-xs font-medium uppercase tracking-wider text-basalt-muted-foreground">
 			{label}
 		</div>
 	);
 }
 
-function DocCard({
-	doc,
-	type,
-	onClick,
-}: {
-	doc: Document;
-	type?: { name: string; color: string | null };
-	onClick: () => void;
-}) {
+function DocCard({ doc, type }: { doc: Document; type?: { name: string; color: string | null } }) {
 	return (
-		<button
-			type="button"
-			onClick={onClick}
-			className="group w-full text-left rounded-basalt-md border border-basalt-border bg-basalt-control px-3 py-2.5 hover:border-basalt-link/40 hover:bg-basalt-hover transition-colors space-y-1.5"
+		<Link
+			to={`/documents/${doc.id}`}
+			className="group block w-full space-y-2 rounded-basalt-md border border-basalt-border bg-basalt-control px-3 py-3 text-left transition-colors hover:bg-basalt-hover"
 		>
-			<h4 className="text-basalt-base font-medium text-basalt-foreground line-clamp-2 leading-snug group-hover:text-basalt-link transition-colors">
+			<h4 className="line-clamp-2 text-basalt-base font-medium leading-snug text-basalt-foreground transition-colors group-hover:text-basalt-link">
 				{doc.title}
 			</h4>
 			<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-basalt-xs text-basalt-muted-foreground">
@@ -152,13 +131,13 @@ function DocCard({
 				)}
 				<span>v{doc.version}</span>
 				{doc.tags.length > 0 && (
-					<span className="flex items-center gap-1 flex-wrap">
+					<span className="flex flex-wrap items-center gap-1">
 						{doc.tags.map((tag) => (
 							<TagBadge key={tag.id} name={tag.name} color={tag.color} size="sm" />
 						))}
 					</span>
 				)}
 			</div>
-		</button>
+		</Link>
 	);
 }

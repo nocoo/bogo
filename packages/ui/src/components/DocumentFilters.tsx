@@ -11,7 +11,6 @@ import { X } from "@nocoo/basalt/icons";
 import { useCallback, useMemo } from "react";
 import { PersonAvatar } from "./person/PersonAvatar.js";
 import { PersonHover } from "./person/PersonHover.js";
-import { TagBadge } from "./TagBadge.js";
 
 export interface DocumentFiltersValue {
 	keyword: string;
@@ -91,7 +90,6 @@ export function DocumentFilters({
 						variant="ghost"
 						size="sm"
 						onClick={clearAdvanced}
-						className="h-7 gap-1 px-2 text-basalt-sm text-basalt-muted-foreground hover:text-basalt-foreground"
 						aria-label="Clear advanced filters"
 					>
 						<X className="h-3.5 w-3.5" />
@@ -101,7 +99,7 @@ export function DocumentFilters({
 			</div>
 
 			<div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
-				<div className="space-y-1.5">
+				<div className="space-y-2">
 					<FieldLabel htmlFor="filter-type" label="Type" />
 					<Select value={value.typeId} onValueChange={(typeId) => patch({ typeId })}>
 						<SelectTrigger id="filter-type" className="w-full">
@@ -119,7 +117,7 @@ export function DocumentFilters({
 					</Select>
 				</div>
 
-				<div className="space-y-1.5">
+				<div className="space-y-2">
 					<FieldLabel label="Event date" />
 					<div className="flex items-center gap-2">
 						<Input
@@ -140,55 +138,56 @@ export function DocumentFilters({
 					</div>
 				</div>
 
-				<div className="space-y-1.5 md:col-span-2">
+				<div className="space-y-2 md:col-span-2">
 					<FieldLabel label="Tags" />
 					{allTags.length === 0 ? (
 						<p className="text-basalt-sm text-basalt-muted-foreground">No tags defined</p>
 					) : (
-						<div className="flex flex-wrap items-center gap-1.5">
+						<div className="flex flex-wrap items-center gap-2">
 							{allTags.map((tag) => {
 								const isActive = value.tagIds.includes(tag.id);
 								return (
-									<button
+									<Button
 										key={tag.id}
-										type="button"
+										variant="outline"
+										size="sm"
 										onClick={() => toggleTag(tag.id)}
-										className={`rounded-full transition-shadow ${isActive ? "ring-2 ring-basalt-link ring-offset-2 ring-offset-basalt-secondary" : "hover:ring-2 hover:ring-basalt-border"}`}
 										aria-pressed={isActive}
 										aria-label={`${isActive ? "Remove" : "Add"} tag filter ${tag.name}`}
 									>
-										<TagBadge name={tag.name} color={tag.color} size="sm" />
-									</button>
+										<span
+											className="h-2 w-2 shrink-0 rounded-basalt-full bg-basalt-muted-foreground"
+											style={tag.color ? { backgroundColor: tag.color } : undefined}
+											aria-hidden="true"
+										/>
+										<span className="max-w-30 truncate">{tag.name}</span>
+									</Button>
 								);
 							})}
 						</div>
 					)}
 				</div>
 
-				<div className="space-y-1.5 md:col-span-2">
+				<div className="space-y-2 md:col-span-2">
 					<FieldLabel label="People" />
 					{allPersons.length === 0 ? (
 						<p className="text-basalt-sm text-basalt-muted-foreground">No people defined</p>
 					) : (
-						<div className="flex flex-wrap items-center gap-1.5">
+						<div className="flex flex-wrap items-center gap-2">
 							{allPersons.map((p) => {
 								const isActive = value.personIds.includes(p.id);
 								return (
 									<PersonHover key={p.id} personId={p.id}>
-										<button
-											type="button"
+										<Button
+											variant="outline"
+											size="sm"
 											onClick={() => togglePerson(p.id)}
-											className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-basalt-sm transition-colors ${
-												isActive
-													? "border-basalt-link bg-basalt-link/10 text-basalt-foreground"
-													: "border-basalt-border bg-basalt-control text-basalt-muted-foreground hover:border-basalt-link/40 hover:text-basalt-foreground"
-											}`}
 											aria-pressed={isActive}
 											aria-label={`${isActive ? "Remove" : "Add"} person filter ${p.name}`}
 										>
 											<PersonAvatar name={p.name} avatarUrl={p.avatarUrl} size="xs" />
-											<span className="max-w-[120px] truncate">{p.name}</span>
-										</button>
+											<span className="max-w-30 truncate">{p.name}</span>
+										</Button>
 									</PersonHover>
 								);
 							})}

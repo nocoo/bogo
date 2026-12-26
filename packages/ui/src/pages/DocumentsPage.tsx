@@ -2,6 +2,7 @@ import type { DocumentSummary, Tag } from "@bogo/shared";
 import { Badge, Button, Input, LayerCard, Skeleton } from "@nocoo/basalt";
 import { Banner } from "@nocoo/basalt/components/banner";
 import { Empty } from "@nocoo/basalt/components/empty";
+import { InputGroup } from "@nocoo/basalt/components/input-group";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import {
 	Select,
@@ -110,32 +111,28 @@ export function DocumentsPage() {
 				}
 				filters={
 					<div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
-						<div className="relative min-w-0 flex-1 sm:max-w-sm">
-							<Search
-								className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-basalt-muted-foreground"
-								strokeWidth={1.5}
-								aria-hidden="true"
-							/>
-							<Input
+						<InputGroup disabled={isLoading} className="min-w-0 flex-1 sm:max-w-sm">
+							<InputGroup.Addon>
+								<Search className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+							</InputGroup.Addon>
+							<InputGroup.Input
 								type="text"
 								value={filters.keyword}
 								onChange={(e) => setFilters((prev) => ({ ...prev, keyword: e.target.value }))}
 								placeholder="Search documents…"
-								className="w-full pl-9 pr-8"
 								aria-label="Search documents"
-								disabled={isLoading}
 							/>
 							{filters.keyword && (
-								<button
-									type="button"
-									onClick={() => setFilters((prev) => ({ ...prev, keyword: "" }))}
-									className="absolute top-1/2 right-2 -translate-y-1/2 rounded-basalt-sm p-1 text-basalt-muted-foreground hover:text-basalt-foreground"
-									aria-label="Clear search"
-								>
-									<X className="h-3.5 w-3.5" />
-								</button>
+								<InputGroup.Addon align="end">
+									<InputGroup.Button
+										onClick={() => setFilters((prev) => ({ ...prev, keyword: "" }))}
+										aria-label="Clear search"
+									>
+										<X className="h-3.5 w-3.5" />
+									</InputGroup.Button>
+								</InputGroup.Addon>
 							)}
-						</div>
+						</InputGroup>
 
 						<div className="flex flex-wrap items-center gap-2 sm:ml-auto">
 							<Select
@@ -144,7 +141,7 @@ export function DocumentsPage() {
 								disabled={isLoading}
 							>
 								<SelectTrigger className="w-48" aria-label="Sort documents">
-									<span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+									<span className="inline-flex min-w-0 items-center gap-2 truncate">
 										<ArrowUpDown
 											className="h-3.5 w-3.5 shrink-0 text-basalt-muted-foreground"
 											strokeWidth={1.5}
@@ -164,7 +161,6 @@ export function DocumentsPage() {
 								variant="outline"
 								onClick={() => setFiltersOpen((o) => !o)}
 								disabled={isLoading}
-								className={cn(filtersOpen && "bg-basalt-selected text-basalt-selected-foreground")}
 								aria-label="Filter documents"
 								aria-pressed={filtersOpen}
 								aria-expanded={filtersOpen}
@@ -243,12 +239,7 @@ export function DocumentsPage() {
 							<span>
 								Showing {filteredDocs.length} of {vm.documents.length} documents
 							</span>
-							<Button
-								variant="ghost"
-								size="sm"
-								onClick={() => setFilters(EMPTY_FILTERS)}
-								className="h-7 px-2 text-basalt-sm text-basalt-muted-foreground hover:text-basalt-foreground"
-							>
+							<Button variant="ghost" size="sm" onClick={() => setFilters(EMPTY_FILTERS)}>
 								Clear all
 							</Button>
 						</div>
@@ -291,7 +282,7 @@ function DocumentsListSkeleton() {
 		>
 			<ul className="divide-y divide-basalt-border/60">
 				{SKELETON_ROWS.map((row) => (
-					<li key={row.id} className="flex items-center gap-3 px-4 py-3.5">
+					<li key={row.id} className="flex items-center gap-3 px-4 py-3">
 						<Skeleton
 							variant="block"
 							width={36}
@@ -307,7 +298,7 @@ function DocumentsListSkeleton() {
 						</div>
 						<div className="hidden shrink-0 items-center gap-4 sm:flex">
 							{row.avatars.length > 0 && (
-								<div className="flex -space-x-1.5">
+								<div className="flex -space-x-2">
 									{row.avatars.map((slot) => (
 										<Skeleton
 											key={`${row.id}-${slot}`}
@@ -407,13 +398,7 @@ function CreateDocumentForm({
 		<LayerCard className="space-y-3">
 			<div className="flex items-center justify-between">
 				<span className="text-basalt-base font-medium text-basalt-foreground">New Document</span>
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					onClick={onCancel}
-					className="text-basalt-muted-foreground hover:text-basalt-foreground"
-					aria-label="Cancel create"
-				>
+				<Button variant="ghost" size="icon-sm" onClick={onCancel} aria-label="Cancel create">
 					<X className="size-basalt-icon" />
 				</Button>
 			</div>
@@ -506,7 +491,7 @@ function DocumentRow({
 
 	return (
 		<li className="group transition-colors hover:bg-basalt-hover">
-			<div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3.5 sm:flex">
+			<div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex">
 				<Link
 					to={`/documents/${doc.id}`}
 					className="flex min-w-0 flex-1 items-center gap-3"
@@ -522,9 +507,9 @@ function DocumentRow({
 						<h3 className="line-clamp-1 text-basalt-base font-medium leading-snug text-basalt-foreground transition-colors group-hover:text-basalt-link">
 							{doc.title}
 						</h3>
-						<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-basalt-sm text-basalt-muted-foreground tabular-nums">
+						<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-basalt-sm text-basalt-muted-foreground tabular-nums">
 							{typeName && (
-								<span className="inline-flex items-center gap-1.5">
+								<span className="inline-flex items-center gap-2">
 									<span
 										className="inline-block h-2 w-2 rounded-full"
 										style={{ backgroundColor: typeColor ?? "currentColor" }}

@@ -4,7 +4,6 @@ import { Filter } from "@nocoo/basalt/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useWorkspaceContext } from "../contexts/workspace-context.js";
 import { tagModel } from "../models/tag.model.js";
-import { TagBadge } from "./TagBadge.js";
 
 interface TagFilterProps {
 	scope: TagScope;
@@ -30,21 +29,26 @@ export function TagFilter({ scope, selected, onChange }: TagFilterProps) {
 	};
 
 	return (
-		<div className="flex items-center gap-2 flex-wrap">
-			<Filter className="h-3.5 w-3.5 text-basalt-muted-foreground shrink-0" />
+		<div className="flex flex-wrap items-center gap-2">
+			<Filter className="h-3.5 w-3.5 shrink-0 text-basalt-muted-foreground" />
 			{allTags.map((tag) => {
 				const isActive = selected.includes(tag.id);
 				return (
-					<button
+					<Button
 						key={tag.id}
-						type="button"
+						variant="outline"
+						size="sm"
 						onClick={() => toggle(tag.id)}
-						className={`rounded-full transition-shadow ${isActive ? "ring-2 ring-basalt-link ring-offset-2 ring-offset-basalt-card" : "hover:ring-2 hover:ring-basalt-border"}`}
 						aria-label={`${isActive ? "Remove" : "Add"} filter ${tag.name}`}
 						aria-pressed={isActive}
 					>
-						<TagBadge name={tag.name} color={tag.color} size="sm" />
-					</button>
+						<span
+							className="h-2 w-2 shrink-0 rounded-basalt-full bg-basalt-muted-foreground"
+							style={tag.color ? { backgroundColor: tag.color } : undefined}
+							aria-hidden="true"
+						/>
+						<span className="max-w-30 truncate">{tag.name}</span>
+					</Button>
 				);
 			})}
 			{selected.length > 0 && (
@@ -52,7 +56,6 @@ export function TagFilter({ scope, selected, onChange }: TagFilterProps) {
 					variant="ghost"
 					size="sm"
 					onClick={() => onChange([])}
-					className="h-6 px-2 text-xs text-basalt-muted-foreground hover:text-basalt-foreground"
 					aria-label="Clear tag filter"
 				>
 					Clear

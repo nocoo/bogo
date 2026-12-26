@@ -20,7 +20,6 @@ import {
 	LayerCard,
 } from "@nocoo/basalt";
 import { Banner } from "@nocoo/basalt/components/banner";
-import { Empty } from "@nocoo/basalt/components/empty";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import {
 	Select,
@@ -29,6 +28,15 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@nocoo/basalt/components/select";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+	TableSortableHeader,
+} from "@nocoo/basalt/components/table";
 import { toast } from "@nocoo/basalt/components/toast";
 import { Columns3, Ellipsis, Filter, Plus, Trash2 } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -291,16 +299,7 @@ export function TablePage() {
 					aria-label="Table views"
 				>
 					{views.map((view) => (
-						<Button
-							key={view.id}
-							asChild
-							variant="ghost"
-							size="sm"
-							className={cn(
-								"shrink-0",
-								activeView?.id === view.id && "bg-basalt-selected text-basalt-selected-foreground",
-							)}
-						>
+						<Button key={view.id} asChild variant="ghost" size="sm" className="shrink-0">
 							<Link
 								to={`/table?view=${view.id}`}
 								aria-current={activeView?.id === view.id ? "page" : undefined}
@@ -338,7 +337,7 @@ export function TablePage() {
 
 			{/* L2 — Columns config panel (selected top / available bottom, drag reorder) */}
 			{configOpen && (
-				<LayerCard id="table-columns-panel" className="shrink-0 p-4">
+				<LayerCard id="table-columns-panel" className="shrink-0">
 					<div className="mb-3 flex items-center justify-between gap-2">
 						<h2 className="text-sm font-semibold text-basalt-foreground">Columns</h2>
 						<p className="text-xs text-basalt-muted-foreground">Name is always required</p>
@@ -369,7 +368,7 @@ export function TablePage() {
 
 			{/* L2 — Filters panel */}
 			{filtersOpen && (
-				<LayerCard id="table-filters-panel" className="shrink-0 p-4">
+				<LayerCard id="table-filters-panel" className="shrink-0">
 					<div className="mb-3 flex flex-wrap items-center gap-2">
 						<h2 className="text-sm font-semibold text-basalt-foreground">Filters</h2>
 						<span className="text-xs text-basalt-muted-foreground">AND across all rules</span>
@@ -400,7 +399,7 @@ export function TablePage() {
 									// biome-ignore lint/suspicious/noArrayIndexKey: draft filter rows have no stable id
 									key={`filter-row-${i}`}
 								>
-									<LayerCard.Well className="flex flex-wrap items-center gap-2 p-2 rounded-lg">
+									<LayerCard.Well outlined className="flex flex-wrap items-center gap-2">
 										<Select
 											value={f.key}
 											onValueChange={(key) => {
@@ -517,9 +516,9 @@ export function TablePage() {
 
 			{/* L2 table shell */}
 			<LayerCard padding="none" className="min-h-64 min-w-0 flex-1 overflow-auto">
-				{loading && <p className="p-6 text-sm text-basalt-muted-foreground">Loading table…</p>}
+				{loading && <LayerCard.Loading label="Loading table" />}
 				{!loading && grid && grid.total === 0 && (
-					<Empty
+					<LayerCard.Empty
 						title="No people yet"
 						description="Add people in the organization chart to populate this table."
 						action={
@@ -530,45 +529,44 @@ export function TablePage() {
 					/>
 				)}
 				{!loading && grid && grid.total > 0 && (
-					<table className="data-table">
-						<thead>
-							<tr>
+					<Table className="min-w-max">
+						<TableHeader className="sticky top-0 z-10 bg-basalt-card">
+							<TableRow>
 								{columnMetas.map((col) => {
 									const sort = activeView?.sort;
+									const sorted = sort?.key === col.key ? sort.direction : undefined;
 									const ariaSort =
-										sort?.key === col.key
-											? sort.direction === "asc"
-												? "ascending"
-												: "descending"
-											: "none";
+										sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none";
 									return (
-										<th key={col.key} scope="col" aria-sort={col.sortable ? ariaSort : undefined}>
+										<TableHead
+											key={col.key}
+											scope="col"
+											aria-sort={col.sortable ? ariaSort : undefined}
+										>
 											{col.sortable ? (
-												<button
-													type="button"
-													className="inline-flex items-center gap-1 text-xs font-semibold tracking-wide text-basalt-muted-foreground hover:text-basalt-foreground"
+												<TableSortableHeader
+													sorted={sorted}
 													onClick={() => handleSortClick(col.key, true)}
 												>
 													{col.label}
-													{sort?.key === col.key ? (sort.direction === "asc" ? " ↑" : " ↓") : ""}
-												</button>
+												</TableSortableHeader>
 											) : (
 												col.label
 											)}
-										</th>
+										</TableHead>
 									);
 								})}
-							</tr>
-						</thead>
-						<tbody>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
 							{grid.rows.map((row) => (
-								<tr key={row.person.id}>
+								<TableRow key={row.person.id}>
 									{columnMetas.map((col) => {
 										const cell = row.cells[col.key];
 										const isName = col.key === "builtin:name";
 										const isPersonRef = col.kind === "person-ref";
 										return (
-											<td
+											<TableCell
 												key={col.key}
 												className={cn(cell?.isDefault && "italic text-basalt-muted-foreground")}
 											>
@@ -610,13 +608,13 @@ export function TablePage() {
 												) : (
 													(cell?.display ?? "—")
 												)}
-											</td>
+											</TableCell>
 										);
 									})}
-								</tr>
+								</TableRow>
 							))}
-						</tbody>
-					</table>
+						</TableBody>
+					</Table>
 				)}
 			</LayerCard>
 
@@ -627,7 +625,7 @@ export function TablePage() {
 					<span>· {grid.skippedFilters} filter(s) skipped</span>
 				) : null}
 				{activeView ? (
-					<span className="inline-flex items-center gap-1.5">
+					<span className="inline-flex items-center gap-2">
 						· {activeView.name || DEFAULT_TABLE_VIEW_NAME}
 						{activeView.isDefault ? <Badge variant="outline">Default</Badge> : null}
 					</span>
@@ -640,13 +638,13 @@ export function TablePage() {
 						<DialogHeader>
 							<DialogTitle>New view</DialogTitle>
 						</DialogHeader>
-						<div className="py-2">
+						<div className="space-y-1">
 							<label htmlFor="create-view-name" className="text-xs text-basalt-muted-foreground">
 								Name
 							</label>
 							<Input
 								id="create-view-name"
-								className="mt-1 w-full"
+								className="w-full"
 								value={newViewName}
 								onChange={(e) => setNewViewName(e.target.value)}
 								onKeyDown={(e) => {

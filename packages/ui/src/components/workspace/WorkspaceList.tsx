@@ -1,7 +1,6 @@
 import type { Workspace } from "@bogo/shared";
 import { Badge, Button, Input, LayerCard } from "@nocoo/basalt";
 import { Banner } from "@nocoo/basalt/components/banner";
-import { Empty } from "@nocoo/basalt/components/empty";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { Building2, Loader2, Pencil, Plus, Trash2 } from "@nocoo/basalt/icons";
 import { useCallback, useState } from "react";
@@ -33,9 +32,9 @@ function WorkspaceItem({
 
 	return (
 		<LayerCard
-			className={`group flex w-full items-center gap-3 px-4 py-3 text-left transition-shadow ${
-				isSelected ? "ring-1 ring-basalt-link/40" : "hover:ring-1 hover:ring-basalt-border"
-			}`}
+			outlined={isSelected}
+			padding="sm"
+			className="group flex w-full items-center gap-3 text-left"
 		>
 			<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-link/10">
 				<Building2 className="h-4 w-4 text-basalt-link" />
@@ -63,20 +62,20 @@ function WorkspaceItem({
 						autoFocus={true}
 					/>
 				) : (
-					<button
-						type="button"
+					<Button
+						variant="ghost"
 						onClick={onSelect}
 						aria-pressed={isSelected}
-						className="block w-full rounded-md py-1 text-left"
+						className="h-auto w-full flex-col items-start justify-start py-1 text-left font-normal"
 						aria-label={`Select ${workspace.name}`}
 					>
-						<span className="block truncate text-sm font-medium text-basalt-foreground">
+						<span className="block max-w-full truncate text-sm font-medium text-basalt-foreground">
 							{workspace.name}
 						</span>
-						<span className="mt-1 block text-xs text-basalt-muted-foreground">
+						<span className="block text-xs text-basalt-muted-foreground">
 							{new Date(workspace.createdAt).toLocaleDateString()}
 						</span>
-					</button>
+					</Button>
 				)}
 			</div>
 
@@ -86,28 +85,27 @@ function WorkspaceItem({
 				</Badge>
 			)}
 			{!editing && (
-				<div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
+				<div className="flex items-center gap-1 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
 					<Button
 						variant="ghost"
-						size="icon"
+						size="icon-sm"
 						onClick={(e) => {
 							e.stopPropagation();
 							setEditName(workspace.name);
 							setEditing(true);
 						}}
-						className="h-7 w-7 text-basalt-muted-foreground hover:text-basalt-foreground"
 						aria-label={`Rename ${workspace.name}`}
 					>
 						<Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
 					</Button>
 					<Button
 						variant="ghost"
-						size="icon"
+						size="icon-sm"
 						onClick={(e) => {
 							e.stopPropagation();
 							onDelete();
 						}}
-						className="h-7 w-7 text-basalt-muted-foreground hover:text-basalt-danger"
+						className="text-basalt-muted-foreground hover:text-basalt-danger"
 						aria-label={`Delete ${workspace.name}`}
 					>
 						<Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -169,7 +167,7 @@ export function WorkspaceList() {
 			/>
 
 			{showCreate && (
-				<LayerCard className="flex flex-wrap items-center gap-2 p-4">
+				<LayerCard className="flex flex-wrap items-center gap-2">
 					<Input
 						type="text"
 						value={newName}
@@ -211,7 +209,7 @@ export function WorkspaceList() {
 
 			{vm.workspaces.length === 0 ? (
 				<LayerCard>
-					<Empty
+					<LayerCard.Empty
 						icon={<Building2 />}
 						title="No workspaces yet"
 						description="Create your first workspace to get started."
