@@ -28,11 +28,7 @@ export function PageBackLink({
 }) {
 	const withLabel = children != null && children !== false;
 	const variant = withLabel ? "ghost" : "outline";
-	const classes = cn(
-		"shrink-0 text-basalt-muted-foreground hover:text-basalt-foreground",
-		!withLabel && "h-9 w-9",
-		className,
-	);
+	const classes = cn("shrink-0", className);
 	const content = (
 		<>
 			<ArrowLeft

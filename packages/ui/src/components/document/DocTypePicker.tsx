@@ -58,7 +58,7 @@ export function DocTypePicker({
 					</DropdownMenuItem>
 				))}
 				{types.length === 0 && (
-					<p className="px-2 py-1.5 text-xs text-basalt-muted-foreground">No types defined</p>
+					<p className="px-2 py-2 text-xs text-basalt-muted-foreground">No types defined</p>
 				)}
 			</DropdownMenuContent>
 		</DropdownMenu>

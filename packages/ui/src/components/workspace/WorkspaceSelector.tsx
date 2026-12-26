@@ -34,7 +34,7 @@ export function WorkspaceSelector() {
 				<Button
 					variant="outline"
 					size="sm"
-					className="max-w-[140px] shrink-0 sm:max-w-[200px]"
+					className="max-w-35 shrink-0 sm:max-w-50"
 					aria-label="Select workspace"
 				>
 					{error ? (
@@ -50,10 +50,10 @@ export function WorkspaceSelector() {
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-56">
 				{error && (
-					<p className="px-2 py-1.5 text-basalt-sm text-basalt-danger">Failed to load workspaces</p>
+					<p className="px-2 py-2 text-basalt-sm text-basalt-danger">Failed to load workspaces</p>
 				)}
 				{!error && workspaces.length === 0 && !isLoading && (
-					<p className="px-2 py-1.5 text-basalt-sm text-basalt-muted-foreground">No workspaces</p>
+					<p className="px-2 py-2 text-basalt-sm text-basalt-muted-foreground">No workspaces</p>
 				)}
 				{!error &&
 					workspaces.map((ws) => {

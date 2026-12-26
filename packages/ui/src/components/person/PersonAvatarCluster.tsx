@@ -32,15 +32,14 @@ export function PersonAvatarCluster({
 	const visible = people.slice(0, max);
 	const overflow = people.length - visible.length;
 
-	const ringOffset =
-		size === "xs" ? "-ml-1.5 ring-2" : size === "md" ? "-ml-2.5 ring-2" : "-ml-2 ring-2";
+	const ringOffset = size === "xs" ? "-ml-1 ring-2" : "-ml-2 ring-2";
 
 	const overflowSize =
 		size === "xs"
-			? "h-5 min-w-[1.25rem] text-basalt-xs"
+			? "h-5 min-w-5 text-basalt-xs"
 			: size === "md"
-				? "h-7 min-w-[1.75rem] text-basalt-sm"
-				: "h-6 min-w-[1.5rem] text-basalt-xs";
+				? "h-7 min-w-7 text-basalt-sm"
+				: "h-6 min-w-6 text-basalt-xs";
 
 	return (
 		<div

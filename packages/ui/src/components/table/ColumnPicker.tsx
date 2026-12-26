@@ -76,16 +76,16 @@ export function ColumnPicker({
 		<div className="space-y-4">
 			{/* Selected — horizontal chips, drag left/right to reorder */}
 			<div>
-				<div className="mb-1.5 flex items-baseline justify-between gap-2">
+				<div className="mb-2 flex items-baseline justify-between gap-2">
 					<h3 className="text-xs font-semibold uppercase tracking-wide text-basalt-muted-foreground">
 						Selected
 					</h3>
 					<p className="text-basalt-xs text-basalt-muted-foreground">Drag left/right to reorder</p>
 				</div>
-				<LayerCard.Well className="p-2">
+				<LayerCard.Well outlined>
 					<ul
 						className={cn(
-							"flex min-h-12 list-none flex-wrap items-center gap-2 rounded-md transition-colors",
+							"flex min-h-12 list-none flex-wrap items-center gap-2 rounded-basalt-md transition-colors",
 							overZone === "selected" && "bg-basalt-link/5 ring-2 ring-basalt-link/30",
 						)}
 						onDragOver={(e) => {
@@ -111,7 +111,7 @@ export function ColumnPicker({
 							selected.map((key, index) => {
 								const locked = isLockedColumn(key);
 								return (
-									<li key={key} className="flex list-none items-center gap-0.5">
+									<li key={key} className="flex list-none items-center gap-1">
 										{overIndex === index && drag ? (
 											<span
 												className="h-7 w-0.5 shrink-0 rounded-full bg-basalt-primary"
@@ -132,7 +132,7 @@ export function ColumnPicker({
 												dropOnSelected(index);
 											}}
 											className={cn(
-												"group inline-flex min-h-9 max-w-full items-center gap-1 rounded-basalt-md border border-basalt-border bg-basalt-control px-1.5 text-basalt-md",
+												"group inline-flex min-h-9 max-w-full items-center gap-1 rounded-basalt-md border border-basalt-border bg-basalt-control px-2 text-basalt-md",
 												drag?.key === key && "opacity-50",
 												locked && "border-basalt-link/30 bg-basalt-link/10",
 											)}
@@ -140,7 +140,7 @@ export function ColumnPicker({
 											{/* Drag handle only — other chip controls stay clickable */}
 											<Button
 												variant="ghost"
-												size="icon"
+												size="icon-sm"
 												type="button"
 												draggable
 												onDragStart={(e) => {
@@ -149,7 +149,7 @@ export function ColumnPicker({
 													onDragStart(key, "selected");
 												}}
 												onDragEnd={clearDrag}
-												className="h-7 w-5 cursor-grab text-basalt-muted-foreground active:cursor-grabbing"
+												className="cursor-grab text-basalt-muted-foreground active:cursor-grabbing"
 												aria-label={`Drag ${labelOf(key)}`}
 											>
 												<GripVertical className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
@@ -164,21 +164,19 @@ export function ColumnPicker({
 											) : (
 												<Button
 													variant="ghost"
-													size="icon"
+													size="icon-sm"
 													type="button"
-													className="h-7 w-7 shrink-0 opacity-70 hover:opacity-100"
 													aria-label={`Remove ${labelOf(key)}`}
 													onClick={() => onChange(removeColumn(selected, key))}
 												>
 													<X className="h-3 w-3" strokeWidth={2} />
 												</Button>
 											)}
-											<span className="flex shrink-0 items-center border-l border-basalt-border/70 pl-0.5">
+											<span className="flex shrink-0 items-center border-l border-basalt-border/70 pl-1">
 												<Button
 													variant="ghost"
-													size="icon"
+													size="icon-sm"
 													type="button"
-													className="h-7 w-7"
 													aria-label={`Move ${labelOf(key)} left`}
 													disabled={index === 0}
 													onClick={() => onChange(nudgeColumn(selected, key, "left"))}
@@ -187,9 +185,8 @@ export function ColumnPicker({
 												</Button>
 												<Button
 													variant="ghost"
-													size="icon"
+													size="icon-sm"
 													type="button"
-													className="h-7 w-7"
 													aria-label={`Move ${labelOf(key)} right`}
 													disabled={index === selected.length - 1}
 													onClick={() => onChange(nudgeColumn(selected, key, "right"))}
@@ -213,16 +210,16 @@ export function ColumnPicker({
 
 			{/* Available — candidates to add */}
 			<div>
-				<div className="mb-1.5 flex items-baseline justify-between gap-2">
+				<div className="mb-2 flex items-baseline justify-between gap-2">
 					<h3 className="text-xs font-semibold uppercase tracking-wide text-basalt-muted-foreground">
 						Available
 					</h3>
 					<p className="text-basalt-xs text-basalt-muted-foreground">Click or drag up to add</p>
 				</div>
-				<LayerCard.Well className="p-2">
+				<LayerCard.Well outlined>
 					<ul
 						className={cn(
-							"flex min-h-12 list-none flex-wrap items-center gap-2 rounded-md transition-colors",
+							"flex min-h-12 list-none flex-wrap items-center gap-2 rounded-basalt-md transition-colors",
 							overZone === "available" && "bg-basalt-link/5 ring-2 ring-basalt-link/30",
 						)}
 						onDragOver={(e) => {
@@ -258,16 +255,15 @@ export function ColumnPicker({
 										}}
 										onDragEnd={clearDrag}
 										className={cn(
-											"inline-flex min-h-9 max-w-full cursor-grab items-center gap-1 rounded-md border border-dashed border-basalt-border bg-basalt-control px-2 text-sm active:cursor-grabbing",
+											"inline-flex min-h-9 max-w-full cursor-grab items-center gap-1 rounded-basalt-md border border-dashed border-basalt-border bg-basalt-control px-2 text-sm active:cursor-grabbing",
 											drag?.key === col.key && "opacity-50",
 										)}
 									>
 										<span className="min-w-0 truncate text-basalt-foreground">{col.label}</span>
 										<Button
 											variant="ghost"
-											size="icon"
+											size="icon-sm"
 											type="button"
-											className="h-7 w-7 shrink-0"
 											aria-label={`Add ${col.label}`}
 											onClick={() => onChange(addColumn(selected, col.key))}
 										>

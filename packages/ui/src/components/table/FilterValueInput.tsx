@@ -39,7 +39,7 @@ export function FilterValueInput({
 		const selected = v === "true" || v === "false" ? v : "";
 		return (
 			<Select value={selected} onValueChange={onChange}>
-				<SelectTrigger size="sm" className="min-w-[8rem] flex-1" aria-label="Filter value">
+				<SelectTrigger size="sm" className="min-w-32 flex-1" aria-label="Filter value">
 					<SelectValue placeholder="Select…" />
 				</SelectTrigger>
 				<SelectContent>
@@ -55,7 +55,7 @@ export function FilterValueInput({
 		const v = typeof filter.value === "string" ? filter.value : "";
 		return (
 			<Select value={v} onValueChange={onChange}>
-				<SelectTrigger size="sm" className="min-w-[8rem] flex-1" aria-label="Filter value">
+				<SelectTrigger size="sm" className="min-w-32 flex-1" aria-label="Filter value">
 					<SelectValue placeholder="Select…" />
 				</SelectTrigger>
 				<SelectContent>
@@ -89,11 +89,6 @@ export function FilterValueInput({
 						variant="outline"
 						size="sm"
 						aria-pressed={selected.has(option.id)}
-						className={
-							selected.has(option.id)
-								? "bg-basalt-selected text-basalt-selected-foreground"
-								: undefined
-						}
 						onClick={() => {
 							const next = new Set(selected);
 							if (next.has(option.id)) next.delete(option.id);
@@ -113,7 +108,7 @@ export function FilterValueInput({
 		return (
 			<Input
 				size="sm"
-				className="min-w-[10rem] flex-1"
+				className="min-w-40 flex-1"
 				placeholder={
 					kind === "person-ref" ? "Names or ids, comma-separated" : "comma-separated values"
 				}
@@ -134,7 +129,7 @@ export function FilterValueInput({
 		<Input
 			type={kind === "number" ? "number" : kind === "date" || kind === "date-day" ? "date" : "text"}
 			size="sm"
-			className="min-w-[8rem] flex-1"
+			className="min-w-32 flex-1"
 			value={typeof filter.value === "string" ? filter.value : ""}
 			placeholder={kind === "person-ref" ? "Person name, e.g. Zheng Li" : undefined}
 			onChange={(e) => onChange(e.target.value)}

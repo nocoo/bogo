@@ -24,7 +24,7 @@ export function PeoplePage() {
 	});
 
 	return (
-		<div className="flex h-full min-h-[36rem] min-w-0 flex-col gap-4">
+		<div className="flex h-full min-h-144 min-w-0 flex-col gap-4">
 			<PageHeader
 				title="People"
 				description="Organization chart, reporting lines, and personnel directory."
@@ -33,7 +33,7 @@ export function PeoplePage() {
 				<TagFilter scope="person" selected={selectedTags} onChange={setSelectedTags} />
 			</div>
 			{selectedTags.length > 0 ? (
-				<div className="flex-1 overflow-y-auto pb-4">
+				<div className="-mx-1 flex-1 overflow-y-auto px-1 pt-1 pb-4">
 					{(filteredPersons ?? []).length === 0 ? (
 						<Empty
 							icon={<Network />}
@@ -45,16 +45,17 @@ export function PeoplePage() {
 							{(filteredPersons ?? []).map((person) => (
 								<LayerCard
 									key={person.id}
-									className="flex flex-wrap items-center gap-3 px-4 py-3 transition-shadow hover:ring-1 hover:ring-basalt-link/40"
+									padding="sm"
+									className="flex flex-wrap items-center gap-3"
 								>
 									<PersonHover personId={person.id}>
 										<Link
 											to={`/people/${person.id}`}
-											className="flex min-w-0 flex-1 items-center gap-3"
+											className="group flex min-w-0 flex-1 items-center gap-3"
 										>
 											<PersonAvatar name={person.name} avatarUrl={person.avatarUrl} size="lg" />
 											<div className="flex-1 min-w-0">
-												<p className="text-sm font-medium text-basalt-foreground truncate">
+												<p className="truncate text-sm font-medium text-basalt-foreground transition-colors group-hover:text-basalt-link">
 													{person.name}
 												</p>
 												{person.title && (

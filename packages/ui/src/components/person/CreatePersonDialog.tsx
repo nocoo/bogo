@@ -34,16 +34,10 @@ export function CreatePersonDialog({
 	}, [name, managerId, onSubmit]);
 
 	return (
-		<LayerCard className="w-full shadow-basalt-floating sm:w-80">
-			<div className="flex items-center justify-between mb-3">
+		<LayerCard className="w-full sm:w-80">
+			<div className="mb-3 flex items-center justify-between">
 				<h3 className="text-basalt-base font-semibold text-basalt-foreground">Add Person</h3>
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					onClick={onClose}
-					className="text-basalt-muted-foreground hover:text-basalt-foreground"
-					aria-label="Close create dialog"
-				>
+				<Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close create dialog">
 					<X className="size-basalt-icon" />
 				</Button>
 			</div>
@@ -111,7 +105,7 @@ export function CreatePersonDialog({
 
 export function EmptyPersonState() {
 	return (
-		<div className="flex items-center justify-center h-full min-h-[400px]">
+		<div className="flex h-full min-h-100 items-center justify-center">
 			<Empty
 				icon={<UserX />}
 				title="No people in this workspace yet"

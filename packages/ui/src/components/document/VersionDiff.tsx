@@ -69,7 +69,7 @@ export function VersionDiff({
 				</span>
 			</div>
 			{oldV.title !== newV.title && (
-				<div className="rounded-md border border-basalt-border p-2 text-xs">
+				<div className="rounded-basalt-md border border-basalt-border p-2 text-xs">
 					<span className="text-basalt-muted-foreground">Title: </span>
 					<span className="line-through text-basalt-danger">{oldV.title}</span>
 					<span className="mx-1">→</span>

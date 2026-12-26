@@ -1,7 +1,6 @@
 import type { CustomFieldDefinition, FieldType, UpdateFieldDefInput } from "@bogo/shared";
 import { Button, Checkbox, Input, LayerCard } from "@nocoo/basalt";
 import { Banner } from "@nocoo/basalt/components/banner";
-import { Empty } from "@nocoo/basalt/components/empty";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import {
 	Select,
@@ -69,54 +68,58 @@ export function FieldDefsManager({ vm }: { vm: FieldDefsVM }) {
 					</Button>
 				}
 			/>
-			<LayerCard className="space-y-4">
-				{showCreate && (
-					<CreateFieldForm
-						onSubmit={(input) => {
-							vm.create(input);
-							setShowCreate(false);
-						}}
-						onCancel={() => setShowCreate(false)}
-						isCreating={vm.isCreating}
-					/>
-				)}
-
-				{vm.defs.length === 0 && !showCreate && (
-					<Empty
+			{vm.defs.length === 0 && !showCreate ? (
+				<LayerCard>
+					<LayerCard.Empty
 						icon={<ListTree />}
 						title="No custom fields yet"
 						description="Create custom fields to capture profile attributes."
 					/>
-				)}
-
-				<div className="divide-y divide-basalt-border/60">
-					{vm.defs.map((def, idx) => (
-						<FieldDefRow
-							key={def.id}
-							def={def}
-							isFirst={idx === 0}
-							isLast={idx === vm.defs.length - 1}
-							onMoveUp={() => {
-								if (idx > 0) {
-									const prev = vm.defs[idx - 1];
-									vm.reorder(def.id, prev.sortOrder);
-									vm.reorder(prev.id, def.sortOrder);
-								}
+				</LayerCard>
+			) : (
+				<LayerCard className="space-y-4">
+					{showCreate && (
+						<CreateFieldForm
+							onSubmit={(input) => {
+								vm.create(input);
+								setShowCreate(false);
 							}}
-							onMoveDown={() => {
-								if (idx < vm.defs.length - 1) {
-									const next = vm.defs[idx + 1];
-									vm.reorder(def.id, next.sortOrder);
-									vm.reorder(next.id, def.sortOrder);
-								}
-							}}
-							onUpdate={vm.update}
-							onRemove={vm.remove}
-							isRemoving={vm.isRemoving}
+							onCancel={() => setShowCreate(false)}
+							isCreating={vm.isCreating}
 						/>
-					))}
-				</div>
-			</LayerCard>
+					)}
+
+					{vm.defs.length > 0 && (
+						<div className="divide-y divide-basalt-border/60">
+							{vm.defs.map((def, idx) => (
+								<FieldDefRow
+									key={def.id}
+									def={def}
+									isFirst={idx === 0}
+									isLast={idx === vm.defs.length - 1}
+									onMoveUp={() => {
+										if (idx > 0) {
+											const prev = vm.defs[idx - 1];
+											vm.reorder(def.id, prev.sortOrder);
+											vm.reorder(prev.id, def.sortOrder);
+										}
+									}}
+									onMoveDown={() => {
+										if (idx < vm.defs.length - 1) {
+											const next = vm.defs[idx + 1];
+											vm.reorder(def.id, next.sortOrder);
+											vm.reorder(next.id, def.sortOrder);
+										}
+									}}
+									onUpdate={vm.update}
+									onRemove={vm.remove}
+									isRemoving={vm.isRemoving}
+								/>
+							))}
+						</div>
+					)}
+				</LayerCard>
+			)}
 		</div>
 	);
 }
@@ -173,16 +176,10 @@ function CreateFieldForm({
 	}, [name, fieldType, options, required, showOnChart, onSubmit]);
 
 	return (
-		<LayerCard.Well className="p-3 space-y-3">
+		<LayerCard.Well outlined className="space-y-3">
 			<div className="flex items-center justify-between">
 				<span className="text-basalt-sm font-medium text-basalt-foreground">New Field</span>
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					onClick={onCancel}
-					className="text-basalt-muted-foreground hover:text-basalt-foreground"
-					aria-label="Cancel create"
-				>
+				<Button variant="ghost" size="icon-sm" onClick={onCancel} aria-label="Cancel create">
 					<X className="size-basalt-icon" />
 				</Button>
 			</div>
@@ -348,15 +345,14 @@ function FieldDefRow({
 	}, [editOptions, def.id, def.options, onUpdate]);
 
 	return (
-		<div className="group rounded-basalt-md px-2 py-2.5 space-y-2 transition-colors hover:bg-basalt-hover">
+		<div className="group space-y-2 rounded-basalt-md px-2 py-3 transition-colors hover:bg-basalt-hover">
 			<div className="flex items-center gap-2">
-				<div className="flex items-center gap-0.5">
+				<div className="flex items-center gap-1">
 					<Button
 						variant="ghost"
 						size="icon-sm"
 						onClick={onMoveUp}
 						disabled={isFirst}
-						className="text-basalt-muted-foreground hover:text-basalt-foreground"
 						aria-label={`Move ${def.name} up`}
 					>
 						<ChevronUp className="size-basalt-icon" />
@@ -366,7 +362,6 @@ function FieldDefRow({
 						size="icon-sm"
 						onClick={onMoveDown}
 						disabled={isLast}
-						className="text-basalt-muted-foreground hover:text-basalt-foreground"
 						aria-label={`Move ${def.name} down`}
 					>
 						<ChevronDown className="size-basalt-icon" />
@@ -402,7 +397,7 @@ function FieldDefRow({
 						variant="ghost"
 						size="icon-sm"
 						onClick={() => setEditing(true)}
-						className="shrink-0 text-basalt-muted-foreground hover:text-basalt-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity"
+						className="shrink-0 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
 						aria-label={`Edit ${def.name}`}
 					>
 						<Pencil className="size-basalt-icon" />
@@ -441,7 +436,7 @@ function FieldDefRow({
 				</Select>
 				<label
 					htmlFor={`field-required-${def.id}`}
-					className="flex items-center gap-1.5 text-basalt-sm text-basalt-muted-foreground cursor-pointer"
+					className="flex cursor-pointer items-center gap-2 text-basalt-sm text-basalt-muted-foreground"
 				>
 					<Checkbox
 						id={`field-required-${def.id}`}
@@ -454,7 +449,7 @@ function FieldDefRow({
 				</label>
 				<label
 					htmlFor={`field-chart-${def.id}`}
-					className="flex items-center gap-1.5 text-basalt-sm text-basalt-muted-foreground cursor-pointer"
+					className="flex cursor-pointer items-center gap-2 text-basalt-sm text-basalt-muted-foreground"
 				>
 					<Checkbox
 						id={`field-chart-${def.id}`}

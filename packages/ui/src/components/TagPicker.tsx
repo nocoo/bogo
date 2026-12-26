@@ -33,7 +33,7 @@ export function TagPicker({ scope, entityId, assignedTags }: TagPickerProps) {
 			<DropdownMenuTrigger asChild>
 				<Button
 					variant="outline"
-					className="h-auto min-h-9 max-w-full justify-start"
+					className="h-auto min-h-basalt-control max-w-full justify-start"
 					aria-label="Manage tags"
 				>
 					<Tags className="h-4 w-4 shrink-0" strokeWidth={1.5} />
@@ -50,7 +50,7 @@ export function TagPicker({ scope, entityId, assignedTags }: TagPickerProps) {
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="start" className="w-56">
 				{(!allTags || allTags.length === 0) && (
-					<p className="px-2 py-1.5 text-xs text-basalt-muted-foreground">No tags available</p>
+					<p className="px-2 py-2 text-xs text-basalt-muted-foreground">No tags available</p>
 				)}
 				{allTags?.map((tag) => (
 					<DropdownMenuItem

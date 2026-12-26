@@ -119,7 +119,7 @@ export function PersonEditorForm({
 	const avatarBlock = (
 		<div>
 			<span className="text-xs font-medium text-basalt-muted-foreground">Avatar</span>
-			<div className="mt-1.5 flex items-center gap-3">
+			<div className="mt-2 flex items-center gap-3">
 				<PersonAvatar name={name || person.name} avatarUrl={avatarUrl || null} size="lg" />
 				<div className="min-w-0 flex-1 space-y-1">
 					<Input
@@ -131,7 +131,7 @@ export function PersonEditorForm({
 						className={fieldClass}
 						aria-label="Avatar URL"
 					/>
-					<p className="text-[11px] text-basalt-muted-foreground">
+					<p className="text-basalt-xs text-basalt-muted-foreground">
 						Leave blank to use a colored letter avatar.
 					</p>
 				</div>
@@ -255,25 +255,25 @@ export function PersonEditorForm({
 			<div className="flex flex-col gap-4">
 				{/* Full-width two-column board — matches Settings / Table L2 panels */}
 				<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-					<LayerCard className="space-y-4 p-4 md:p-5">
+					<LayerCard className="space-y-4">
 						<h2 className="text-sm font-semibold text-basalt-foreground">Profile</h2>
 						{avatarBlock}
 						{nameTitleBlock}
 					</LayerCard>
 
-					<LayerCard className="space-y-4 p-4 md:p-5">
+					<LayerCard className="space-y-4">
 						<h2 className="text-sm font-semibold text-basalt-foreground">Reporting</h2>
 						{managersBlock}
 					</LayerCard>
 
 					{hasCustomFields && fieldDefs && fieldValuesVm ? (
-						<LayerCard className="p-4 md:p-5">
+						<LayerCard>
 							<h2 className="mb-3 text-sm font-semibold text-basalt-foreground">Custom fields</h2>
 							<PersonFieldValues defs={fieldDefs} vm={fieldValuesVm} />
 						</LayerCard>
 					) : null}
 
-					<LayerCard className="p-4 md:p-5">
+					<LayerCard>
 						<h2 className="mb-3 text-sm font-semibold text-basalt-foreground">Tags</h2>
 						<TagPicker scope="person" entityId={person.id} assignedTags={person.tags} />
 					</LayerCard>
@@ -301,7 +301,7 @@ export function PersonEditorForm({
 
 			<div>
 				<span className="text-xs font-medium text-basalt-muted-foreground">Tags</span>
-				<div className="mt-1.5">
+				<div className="mt-2">
 					<TagPicker scope="person" entityId={person.id} assignedTags={person.tags} />
 				</div>
 			</div>

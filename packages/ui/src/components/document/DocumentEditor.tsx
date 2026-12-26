@@ -34,7 +34,7 @@ const VIEW_MODE_OPTIONS = [
 	{
 		value: "split",
 		label: (
-			<span className="inline-flex items-center gap-1.5">
+			<span className="inline-flex items-center gap-2">
 				<Columns2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
 				Split
 			</span>
@@ -43,7 +43,7 @@ const VIEW_MODE_OPTIONS = [
 	{
 		value: "preview",
 		label: (
-			<span className="inline-flex items-center gap-1.5">
+			<span className="inline-flex items-center gap-2">
 				<Eye className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
 				Read
 			</span>
@@ -52,7 +52,7 @@ const VIEW_MODE_OPTIONS = [
 	{
 		value: "write",
 		label: (
-			<span className="inline-flex items-center gap-1.5">
+			<span className="inline-flex items-center gap-2">
 				<Pencil className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
 				Write
 			</span>
@@ -195,13 +195,13 @@ export function DocumentEditor({
 	const showPreview = viewMode !== "write";
 
 	return (
-		<div className="flex min-w-0 flex-col gap-4 xl:h-full xl:min-h-[28rem]">
+		<div className="flex min-w-0 flex-col gap-4 xl:h-full xl:min-h-112">
 			<header
 				data-slot="document-header"
 				className="flex min-w-0 shrink-0 flex-col gap-3 md:flex-row md:items-start md:justify-between"
 			>
 				<div className="flex min-w-0 flex-1 items-start gap-3">
-					<PageBackLink onClick={onBack} ariaLabel="Back to documents" className="mt-0.5" />
+					<PageBackLink onClick={onBack} ariaLabel="Back to documents" className="mt-1" />
 					<div className="min-w-0 flex-1 space-y-1">
 						<h1 className="min-w-0">
 							<TitleField title={title} onChange={handleTitleChange} />
@@ -224,13 +224,10 @@ export function DocumentEditor({
 						aria-label="Document view mode"
 					/>
 					<Button
-						variant="outline"
+						variant={detailsOpen ? "secondary" : "ghost"}
 						size="icon"
 						onClick={() => setDetailsOpen((open) => !open)}
-						className={cn(
-							"hidden xl:inline-flex",
-							detailsOpen && "bg-basalt-selected text-basalt-selected-foreground",
-						)}
+						className="hidden xl:inline-flex"
 						aria-label={detailsOpen ? "Hide document details" : "Show document details"}
 						aria-pressed={detailsOpen}
 					>
@@ -264,9 +261,9 @@ export function DocumentEditor({
 						<LayerCard
 							padding="none"
 							data-slot="markdown-pane"
-							className="flex min-w-0 flex-col overflow-hidden transition-shadow focus-within:ring-1 focus-within:ring-basalt-link/60 lg:h-[calc(100dvh-13rem)] lg:min-h-[24rem] xl:h-full xl:min-h-0"
+							className="flex min-w-0 flex-col lg:h-[calc(100dvh-13rem)] lg:min-h-96 xl:h-full xl:min-h-0"
 						>
-							<div className="flex shrink-0 items-center justify-between border-b border-basalt-border/60 px-4 py-2.5 text-basalt-sm text-basalt-muted-foreground">
+							<div className="flex shrink-0 items-center justify-between border-b border-basalt-border/60 px-4 py-3 text-basalt-sm text-basalt-muted-foreground">
 								<span className="font-medium">Markdown</span>
 								<span className="text-basalt-xs tabular-nums">
 									{contentStats.lines} {contentStats.lines === 1 ? "line" : "lines"} ·{" "}
@@ -276,7 +273,7 @@ export function DocumentEditor({
 							<Textarea
 								value={content}
 								onChange={(e) => handleContentChange(e.target.value)}
-								className="block min-h-[22rem] w-full flex-1 resize-none rounded-none border-0 bg-transparent p-4 font-mono text-basalt-md leading-relaxed shadow-none focus-visible:outline-none focus-visible:ring-0 lg:min-h-0"
+								className="block min-h-88 w-full flex-1 resize-none border-0 bg-transparent p-4 font-mono text-basalt-md leading-relaxed shadow-none focus-visible:outline-none focus-visible:ring-0 lg:min-h-0"
 								placeholder="Write document content in Markdown…"
 								aria-label="Document content"
 							/>
@@ -287,9 +284,9 @@ export function DocumentEditor({
 						<LayerCard
 							padding="none"
 							data-slot="preview-pane"
-							className="flex min-w-0 flex-col overflow-hidden lg:h-[calc(100dvh-13rem)] lg:min-h-[24rem] xl:h-full xl:min-h-0"
+							className="flex min-w-0 flex-col lg:h-[calc(100dvh-13rem)] lg:min-h-96 xl:h-full xl:min-h-0"
 						>
-							<div className="flex shrink-0 items-center justify-between border-b border-basalt-border/60 px-4 py-2.5 text-basalt-sm text-basalt-muted-foreground">
+							<div className="flex shrink-0 items-center justify-between border-b border-basalt-border/60 px-4 py-3 text-basalt-sm text-basalt-muted-foreground">
 								<span className="font-medium">Preview</span>
 								{contentStats.readMin > 0 && (
 									<span className="text-basalt-xs tabular-nums">
@@ -376,12 +373,12 @@ export function DocumentEditorSkeleton({ onBack }: { onBack: () => void }) {
 			aria-busy="true"
 			aria-label="Loading document"
 			data-slot="document-editor-skeleton"
-			className="flex min-w-0 flex-col gap-4 xl:h-full xl:min-h-[28rem]"
+			className="flex min-w-0 flex-col gap-4 xl:h-full xl:min-h-112"
 		>
 			<header className="flex min-w-0 shrink-0 flex-col gap-3 md:flex-row md:items-start md:justify-between">
 				<div className="flex min-w-0 flex-1 items-start gap-3">
-					<PageBackLink onClick={onBack} ariaLabel="Back to documents" className="mt-0.5" />
-					<div className="min-w-0 flex-1 space-y-2.5 pt-1">
+					<PageBackLink onClick={onBack} ariaLabel="Back to documents" className="mt-1" />
+					<div className="min-w-0 flex-1 space-y-2 pt-1">
 						<Skeleton variant="line" width="52%" height={26} />
 						<Skeleton variant="line" width={220} height={12} />
 					</div>
@@ -397,7 +394,7 @@ export function DocumentEditorSkeleton({ onBack }: { onBack: () => void }) {
 				<div className="grid min-w-0 gap-4 lg:grid-cols-2 xl:h-full xl:min-h-0 xl:grid-rows-[minmax(0,1fr)]">
 					<LayerCard
 						padding="none"
-						className="flex min-w-0 flex-col overflow-hidden lg:h-[calc(100dvh-13rem)] lg:min-h-[24rem] xl:h-full xl:min-h-0"
+						className="flex min-w-0 flex-col lg:h-[calc(100dvh-13rem)] lg:min-h-96 xl:h-full xl:min-h-0"
 					>
 						<div className="flex shrink-0 items-center justify-between border-b border-basalt-border/60 px-4 py-3">
 							<Skeleton variant="line" width={68} height={12} />
@@ -416,13 +413,13 @@ export function DocumentEditorSkeleton({ onBack }: { onBack: () => void }) {
 
 					<LayerCard
 						padding="none"
-						className="flex min-w-0 flex-col overflow-hidden lg:h-[calc(100dvh-13rem)] lg:min-h-[24rem] xl:h-full xl:min-h-0"
+						className="flex min-w-0 flex-col lg:h-[calc(100dvh-13rem)] lg:min-h-96 xl:h-full xl:min-h-0"
 					>
 						<div className="flex shrink-0 items-center justify-between border-b border-basalt-border/60 px-4 py-3">
 							<Skeleton variant="line" width={58} height={12} />
 							<Skeleton variant="line" width={72} height={10} />
 						</div>
-						<div className="space-y-3.5 p-5">
+						<div className="space-y-3 p-5">
 							<Skeleton variant="line" width="54%" height={20} />
 							<Skeleton variant="line" width="96%" height={12} />
 							<Skeleton variant="line" width="88%" height={12} />
@@ -466,14 +463,14 @@ function SidebarSection({ label, children }: { label: string; children: React.Re
 function DirtyChip({ dirty }: { dirty: boolean }) {
 	if (!dirty) {
 		return (
-			<span className="inline-flex items-center gap-1.5 text-basalt-muted-foreground">
+			<span className="inline-flex items-center gap-2 text-basalt-muted-foreground">
 				<span className="h-1.5 w-1.5 rounded-full bg-basalt-success" aria-hidden="true" />
 				All changes saved
 			</span>
 		);
 	}
 	return (
-		<span className="inline-flex items-center gap-1.5 font-medium text-basalt-warning">
+		<span className="inline-flex items-center gap-2 font-medium text-basalt-warning">
 			<span className="h-1.5 w-1.5 rounded-full bg-basalt-warning" aria-hidden="true" />
 			Unsaved changes
 		</span>
@@ -487,7 +484,7 @@ function TitleField({ title, onChange }: { title: string; onChange: (value: stri
 				type="text"
 				value={title}
 				onChange={(e) => onChange(e.target.value)}
-				className="-mx-1.5 h-auto min-w-0 flex-1 rounded-basalt-md border-transparent bg-transparent px-1.5 py-0.5 font-basalt-display text-basalt-xl font-semibold leading-basalt-tight tracking-tight shadow-none hover:bg-basalt-hover focus:bg-basalt-control md:text-basalt-3xl"
+				className="-mx-2 h-auto min-w-0 flex-1 border-transparent bg-transparent px-2 py-1 font-basalt-display text-basalt-xl font-semibold leading-basalt-tight tracking-tight shadow-none hover:bg-basalt-hover focus:bg-basalt-control md:text-basalt-3xl"
 				aria-label="Document title"
 				placeholder="Untitled document"
 			/>
@@ -505,7 +502,7 @@ function MarkdownPreview({ content }: { content: string }) {
 	if (!content.trim()) {
 		return (
 			<article
-				className="markdown-surface flex min-h-[22rem] w-full flex-1 items-center justify-center lg:min-h-0"
+				className="markdown-surface flex min-h-88 w-full flex-1 items-center justify-center lg:min-h-0"
 				aria-label="Markdown preview"
 			>
 				<p className="text-basalt-sm text-basalt-muted-foreground">
@@ -517,7 +514,7 @@ function MarkdownPreview({ content }: { content: string }) {
 
 	return (
 		<article
-			className="markdown-surface min-h-[22rem] w-full flex-1 overflow-y-auto lg:min-h-0"
+			className="markdown-surface min-h-88 w-full flex-1 overflow-y-auto lg:min-h-0"
 			aria-label="Markdown preview"
 			// eslint-disable-next-line react/no-danger -- trusted markdown from user input only
 			dangerouslySetInnerHTML={{ __html: html }}
@@ -543,7 +540,7 @@ function VersionList({
 	return (
 		<div className="space-y-2">
 			<h3 className="sr-only">Version History</h3>
-			<div className="space-y-0.5">
+			<div className="space-y-1">
 				{sorted.map((v, i) => (
 					<div
 						key={v.id}
@@ -567,15 +564,10 @@ function VersionList({
 						<span className="text-basalt-xs tabular-nums">{formatRelativeTime(v.createdAt)}</span>
 						{i < sorted.length - 1 ? (
 							<Button
-								variant="ghost"
+								variant={diffIndex === i ? "secondary" : "ghost"}
 								size="icon-sm"
 								onClick={() => setDiffIndex(diffIndex === i ? null : i)}
 								aria-pressed={diffIndex === i}
-								className={
-									diffIndex === i
-										? "text-basalt-link"
-										: "text-basalt-muted-foreground hover:text-basalt-foreground"
-								}
 								aria-label={`Compare v${sorted[i + 1].version} to v${v.version}`}
 							>
 								<GitCompareArrows className="size-basalt-icon" />

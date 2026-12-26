@@ -66,14 +66,10 @@ export function OverviewPage() {
 								hint: "Profiles and reporting relationships",
 							},
 						].map(({ title, href, icon: Icon, query, hint }) => (
-							<LayerCard
-								key={href}
-								padding="none"
-								className="transition-shadow hover:ring-1 hover:ring-basalt-border"
-							>
+							<LayerCard key={href} padding="none">
 								<Link
 									to={href}
-									className="group flex items-start justify-between gap-4 rounded-basalt-card p-5"
+									className="group flex items-start justify-between gap-4 p-5 transition-colors hover:bg-basalt-hover"
 								>
 									<div className="min-w-0">
 										<p className="flex items-center gap-2 text-basalt-base text-basalt-muted-foreground">
@@ -112,7 +108,7 @@ export function OverviewPage() {
 										Could not load recent documents.
 									</p>
 								) : recent.length === 0 ? (
-									<Empty
+									<LayerCard.Empty
 										title="No documents yet"
 										description="Keep your first note, decision, or conversation here."
 									/>
@@ -122,7 +118,7 @@ export function OverviewPage() {
 											<li key={doc.id}>
 												<Link
 													to={`/documents/${doc.id}`}
-													className="flex items-center gap-3 rounded-basalt-md px-4 py-4 transition-colors hover:bg-basalt-hover"
+													className="flex items-center gap-3 px-4 py-4 transition-colors hover:bg-basalt-hover"
 												>
 													<FileText
 														className="h-4 w-4 shrink-0 text-basalt-muted-foreground"
@@ -164,19 +160,22 @@ export function OverviewPage() {
 										Could not load people.
 									</p>
 								) : !people.data?.length ? (
-									<Empty title="No people yet" description="Your organization will appear here." />
+									<LayerCard.Empty
+										title="No people yet"
+										description="Your organization will appear here."
+									/>
 								) : (
 									<ul className="divide-y divide-basalt-border/60">
 										{people.data.slice(0, 5).map((person) => (
 											<li key={person.id}>
 												<Link
 													to={`/people/${person.id}`}
-													className="flex items-center gap-3 rounded-basalt-md p-4 transition-colors hover:bg-basalt-hover"
+													className="flex items-center gap-3 p-4 transition-colors hover:bg-basalt-hover"
 												>
 													<PersonAvatar name={person.name} avatarUrl={person.avatarUrl} size="lg" />
 													<div className="min-w-0">
 														<p className="truncate text-sm font-medium">{person.name}</p>
-														<p className="mt-0.5 truncate text-xs text-basalt-muted-foreground">
+														<p className="mt-1 truncate text-xs text-basalt-muted-foreground">
 															{person.title || "View profile"}
 														</p>
 													</div>

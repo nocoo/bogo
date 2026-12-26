@@ -191,7 +191,7 @@ function PersonTreeInner() {
 
 	if (!workspaceId) {
 		return (
-			<div className="flex items-center justify-center h-full min-h-[400px]">
+			<div className="flex h-full min-h-100 items-center justify-center">
 				<p className="text-sm text-basalt-muted-foreground">Select a workspace first</p>
 			</div>
 		);
@@ -199,7 +199,7 @@ function PersonTreeInner() {
 
 	if (vm.isLoading) {
 		return (
-			<div className="flex items-center justify-center h-full min-h-[400px]">
+			<div className="flex h-full min-h-100 items-center justify-center">
 				<Loader2 className="h-6 w-6 animate-spin text-basalt-muted-foreground" />
 			</div>
 		);
@@ -223,7 +223,7 @@ function PersonTreeInner() {
 	}
 
 	return (
-		<LayerCard padding="none" className="person-tree relative h-full min-h-[500px] overflow-hidden">
+		<LayerCard padding="none" className="person-tree relative h-full min-h-125">
 			<ReactFlow
 				forceColorMode={theme === "system" ? undefined : theme}
 				nodes={vm.nodes}
@@ -278,7 +278,7 @@ function PersonTreeInner() {
 						</Button>
 						<label
 							htmlFor="collapse-starred-toggle"
-							className="pointer-events-auto inline-flex h-[34px] cursor-pointer items-center gap-2 rounded-basalt-widget border border-basalt-border bg-basalt-control px-2.5 text-basalt-xs text-basalt-muted-foreground shadow-basalt-control transition-colors hover:text-basalt-foreground select-none"
+							className="pointer-events-auto inline-flex h-basalt-control cursor-pointer items-center gap-2 rounded-basalt-widget border border-basalt-border bg-basalt-control px-3 text-basalt-xs text-basalt-muted-foreground shadow-basalt-control transition-colors hover:text-basalt-foreground select-none"
 							title="When unchecked, Collapse All keeps starred people and their ancestors expanded"
 						>
 							<Checkbox
@@ -288,7 +288,7 @@ function PersonTreeInner() {
 								aria-label="Collapse starred"
 							/>
 							<Star
-								className="h-3 w-3 shrink-0 fill-amber-400 text-amber-500 dark:text-amber-400"
+								className="h-3 w-3 shrink-0 fill-basalt-warning text-basalt-warning"
 								strokeWidth={1.75}
 								aria-hidden="true"
 							/>
@@ -299,14 +299,14 @@ function PersonTreeInner() {
 				<div
 					role="note"
 					aria-label="Reporting line legend"
-					className="pointer-events-auto hidden md:flex items-center gap-3 rounded-basalt-widget border border-basalt-border bg-basalt-control px-2.5 py-1.5 text-basalt-xs text-basalt-muted-foreground shadow-basalt-control"
+					className="pointer-events-auto hidden md:flex items-center gap-3 rounded-basalt-widget border border-basalt-border bg-basalt-control px-3 py-2 text-basalt-xs text-basalt-muted-foreground shadow-basalt-control"
 				>
-					<span className="inline-flex items-center gap-1.5">
+					<span className="inline-flex items-center gap-2">
 						<span className="h-0.5 w-4 rounded-full bg-basalt-chart-8" aria-hidden="true" />
 						Direct
 					</span>
 					{hasDottedEdges && (
-						<span className="inline-flex items-center gap-1.5">
+						<span className="inline-flex items-center gap-2">
 							<span
 								className="w-4 border-t-2 border-dashed border-basalt-chart-3"
 								aria-hidden="true"

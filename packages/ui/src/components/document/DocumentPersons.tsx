@@ -94,7 +94,7 @@ export function DocumentPersons({
 				<p className="text-xs text-basalt-muted-foreground">No people associated yet.</p>
 			)}
 
-			<div className="flex flex-col gap-1.5">
+			<div className="flex flex-col gap-2">
 				{persons.map((dp) => {
 					const person = allPersons.find((p) => p.id === dp.personId);
 					return (

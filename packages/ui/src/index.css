@@ -110,7 +110,7 @@
 	.markdown-surface {
 		@apply prose prose-sm max-w-none overflow-auto p-5 text-basalt-base text-basalt-foreground;
 		@apply prose-headings:font-semibold prose-headings:text-basalt-foreground prose-h1:text-basalt-xl prose-h2:text-basalt-lg prose-h3:text-basalt-base prose-p:leading-relaxed;
-		@apply prose-code:rounded-basalt-sm prose-code:bg-basalt-well/60 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none;
+		@apply prose-code:rounded-basalt-sm prose-code:bg-basalt-well/60 prose-code:px-1 prose-code:font-mono prose-code:text-basalt-sm prose-code:font-normal prose-code:before:content-none prose-code:after:content-none;
 		@apply prose-pre:rounded-basalt-md prose-pre:border prose-pre:border-basalt-border/60 prose-pre:bg-basalt-bright;
 		--tw-prose-body: hsl(var(--basalt-foreground));
 		--tw-prose-headings: hsl(var(--basalt-foreground));
@@ -138,7 +138,7 @@
 	}
 	.markdown-frontmatter th,
 	.markdown-frontmatter td {
-		@apply border-b border-basalt-border px-3 py-1.5 align-top;
+		@apply border-b border-basalt-border px-3 py-2 align-top;
 	}
 	.markdown-frontmatter tr:last-child th,
 	.markdown-frontmatter tr:last-child td {
@@ -151,12 +151,12 @@
 		@apply break-words text-basalt-foreground;
 	}
 	.markdown-frontmatter-chip {
-		@apply mr-1 inline-block rounded-basalt-sm bg-basalt-selected px-1.5 py-0.5 text-basalt-xs font-medium text-basalt-selected-foreground;
+		@apply mr-1 inline-block rounded-basalt-sm bg-basalt-selected px-2 py-0 text-basalt-xs font-medium text-basalt-selected-foreground;
 	}
 	.markdown-frontmatter-empty {
 		@apply text-basalt-muted-foreground;
 	}
 	.markdown-frontmatter code {
-		@apply rounded-basalt-sm bg-basalt-bright px-1 py-0.5 font-mono text-basalt-xs;
+		@apply rounded-basalt-sm bg-basalt-bright px-1 font-mono text-basalt-xs;
 	}
 }

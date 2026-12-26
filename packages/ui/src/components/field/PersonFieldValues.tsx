@@ -106,7 +106,7 @@ function FieldValueRow({ def, vm }: { def: CustomFieldDefinition; vm: FieldValue
 				onBlur={handleBlur}
 			/>
 			{validationError && (
-				<p className="mt-0.5 text-xs text-basalt-danger" role="alert">
+				<p className="mt-1 text-xs text-basalt-danger" role="alert">
 					{validationError}
 				</p>
 			)}

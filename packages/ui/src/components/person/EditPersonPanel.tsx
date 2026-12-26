@@ -32,22 +32,16 @@ export function EditPersonPanel({
 	return (
 		<LayerCard
 			data-slot="edit-person-panel"
-			className="pointer-events-auto flex w-full shrink-0 flex-col p-4 shadow-basalt-floating sm:w-80 lg:max-h-full"
+			className="pointer-events-auto flex w-full shrink-0 flex-col sm:w-80 lg:max-h-full"
 		>
 			<div className="mb-3 flex shrink-0 items-center justify-between">
 				<h3 className="text-basalt-base font-semibold text-basalt-foreground">Edit Person</h3>
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					onClick={onClose}
-					className="text-basalt-muted-foreground hover:text-basalt-foreground"
-					aria-label="Close edit panel"
-				>
+				<Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close edit panel">
 					<X className="size-basalt-icon" />
 				</Button>
 			</div>
 
-			<div className="min-h-0 flex-1 overflow-y-auto -mx-2 px-2 py-0.5">
+			<div className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2 py-1">
 				<PersonEditorForm
 					person={person}
 					persons={persons}
