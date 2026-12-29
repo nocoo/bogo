@@ -1,9 +1,10 @@
-export const BOGO_VERSION = "1.1.3";
+export const BOGO_VERSION = "1.1.4";
 
 export interface LiveResponse {
-	status: "ok" | "error";
+	status: "ok" | "down";
 	version: string;
 	component: string;
+	checks: { db: "ok" | "error" };
 	timestamp: string;
 	uptime: number;
 }

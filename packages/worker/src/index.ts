@@ -14,9 +14,10 @@ import type { AppEnv } from "./types.js";
 
 const app = new Hono<AppEnv>();
 
+app.get("/api/live", liveRoute);
+
 app.use("/api/*", accessAuth);
 
-app.get("/api/live", liveRoute);
 app.get("/api/me", meRoute);
 app.route("/api/auth", authRoutes);
 app.route("/api/workspaces", workspaceRoutes);

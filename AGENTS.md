@@ -22,7 +22,7 @@ Docs: [README](README.md) · [Architecture](docs/architecture/03-system-architec
 - Root `package.json` owns version; run `bun scripts/bump-version.ts <patch|minor|major>` to sync workspace manifests, `BOGO_VERSION`, and `clip.yaml`.
 - Keep local secrets in ignored `packages/worker/.dev.vars`; seeds and E2E must never use `--remote` or prod data, and must check `_test_marker` before cleanup.
 - Keep viewmodels DOM-free and routes thin; UI uses `@nocoo/basalt` per `system1-design-basalt` and [basalt-3.3.4](docs/verification/basalt-3.3.4.md).
-- Worker CD via [pipeline.yml](.github/workflows/pipeline.yml) (reuses `B1` bundle, migrates D1, checks `/api/live`); never run `bun run deploy` concurrently.
+- Worker CD via [pipeline.yml](.github/workflows/pipeline.yml) (reuses `B1` bundle, migrates D1, checks `/api/live`); never run `bun run deploy` concurrently. For `/api/live` and monitoring setup, use `system1-live`.
 - `@nocoo/bogo` npm publication is separate from Worker CD (npm may lag git); publish steps live in [CLI design](docs/features/02-cli.md).
 
 ## Quality Exceptions

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.4 — 2026-12-29
+
+- fix(live): harden `/api/live` early return before `accessAuth`, add 2,000 ms D1 probe deadline, explicit missing-binding `503` (`status: "down"`), `checks.db`, and `system1-live` response headers (`charset=utf-8`, `no-store`, `nosniff`, `noindex`).
+
 ## v1.1.3 — 2026-12-20
 
 - chore: upgrade `@nocoo/basalt` from `^3.6.3` to `^3.7.0`, adopt `SidebarDrawer`, `SidebarProvider` `storageKey`, `SidebarSearch` `registerShortcut`, and structured `SidebarItem`.

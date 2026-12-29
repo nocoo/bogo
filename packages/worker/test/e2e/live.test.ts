@@ -15,9 +15,12 @@ describe("GET /api/live", () => {
 		expect(body.uptime).toBeGreaterThanOrEqual(0);
 	});
 
-	it("returns Cache-Control: no-store", async () => {
+	it("returns Cache-Control, Content-Type, X-Content-Type-Options, and X-Robots-Tag headers", async () => {
 		const res = await fetch(`${BASE}/api/live`);
+		expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
 		expect(res.headers.get("cache-control")).toBe("no-store");
+		expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+		expect(res.headers.get("x-robots-tag")).toBe("noindex");
 	});
 
 	it("returns ISO timestamp", async () => {
