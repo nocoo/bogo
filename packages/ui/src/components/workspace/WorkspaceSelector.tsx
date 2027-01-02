@@ -34,7 +34,7 @@ export function WorkspaceSelector() {
 				<Button
 					variant="outline"
 					size="sm"
-					className="max-w-35 shrink-0 sm:max-w-50"
+					className="max-w-24 sm:max-w-50"
 					aria-label="Select workspace"
 				>
 					{error ? (

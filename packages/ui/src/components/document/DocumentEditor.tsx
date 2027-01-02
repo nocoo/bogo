@@ -247,14 +247,14 @@ export function DocumentEditor({
 
 			<div
 				className={cn(
-					"grid min-w-0 gap-4 xl:min-h-0 xl:flex-1 xl:grid-rows-[minmax(0,1fr)]",
+					"grid min-w-0 grid-cols-1 gap-4 xl:min-h-0 xl:flex-1 xl:grid-rows-[minmax(0,1fr)]",
 					detailsOpen ? "xl:grid-cols-[minmax(0,1fr)_276px]" : "xl:grid-cols-1",
 				)}
 			>
 				<div
 					className={cn(
-						"grid min-w-0 gap-4 xl:h-full xl:min-h-0 xl:grid-rows-[minmax(0,1fr)]",
-						viewMode === "split" ? "lg:grid-cols-2" : "grid-cols-1",
+						"grid min-w-0 grid-cols-1 gap-4 xl:h-full xl:min-h-0 xl:grid-rows-[minmax(0,1fr)]",
+						viewMode === "split" && "lg:grid-cols-2",
 					)}
 				>
 					{showMarkdown && (
@@ -383,15 +383,15 @@ export function DocumentEditorSkeleton({ onBack }: { onBack: () => void }) {
 						<Skeleton variant="line" width={220} height={12} />
 					</div>
 				</div>
-				<div className="flex shrink-0 items-center gap-2">
+				<div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
 					<Skeleton variant="block" width={196} height={34} />
 					<Skeleton variant="block" width={34} height={34} className="hidden xl:block" />
 					<Skeleton variant="block" width={84} height={34} />
 				</div>
 			</header>
 
-			<div className="grid min-w-0 gap-4 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_276px] xl:grid-rows-[minmax(0,1fr)]">
-				<div className="grid min-w-0 gap-4 lg:grid-cols-2 xl:h-full xl:min-h-0 xl:grid-rows-[minmax(0,1fr)]">
+			<div className="grid min-w-0 grid-cols-1 gap-4 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_276px] xl:grid-rows-[minmax(0,1fr)]">
+				<div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 xl:h-full xl:min-h-0 xl:grid-rows-[minmax(0,1fr)]">
 					<LayerCard
 						padding="none"
 						className="flex min-w-0 flex-col lg:h-[calc(100dvh-13rem)] lg:min-h-96 xl:h-full xl:min-h-0"
@@ -545,7 +545,7 @@ function VersionList({
 					<div
 						key={v.id}
 						aria-current={v.version === currentVersion ? "true" : undefined}
-						className={`grid grid-cols-[28px_1fr_auto_auto] items-center gap-2 rounded-basalt-md px-2 py-1 text-basalt-sm ${
+						className={`grid min-w-0 grid-cols-[28px_minmax(0,1fr)_auto_auto] items-center gap-2 rounded-basalt-md px-2 py-1 text-basalt-sm ${
 							v.version === currentVersion
 								? "bg-basalt-selected text-basalt-selected-foreground"
 								: "text-basalt-muted-foreground"

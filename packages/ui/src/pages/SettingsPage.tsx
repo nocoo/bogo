@@ -39,9 +39,9 @@ export function SettingsPage() {
 				title="Settings"
 				description="Shape your workspace around the way you organize knowledge."
 			/>
-			<div className="grid gap-4 md:grid-cols-2">
+			<div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
 				{SETTINGS.map(({ title, description, href, icon: Icon }) => (
-					<LayerCard key={href} padding="none">
+					<LayerCard key={href} padding="none" className="min-w-0">
 						<Link
 							to={href}
 							className="group flex h-full items-start gap-4 p-5 transition-colors hover:bg-basalt-hover"

@@ -28,7 +28,6 @@ export function PageBackLink({
 }) {
 	const withLabel = children != null && children !== false;
 	const variant = withLabel ? "ghost" : "outline";
-	const classes = cn("shrink-0", className);
 	const content = (
 		<>
 			<ArrowLeft
@@ -42,7 +41,7 @@ export function PageBackLink({
 
 	if (to) {
 		return (
-			<Button asChild variant={variant} size={withLabel ? "sm" : "icon"} className={classes}>
+			<Button asChild variant={variant} size={withLabel ? "sm" : "icon"} className={className}>
 				<Link to={to} aria-label={ariaLabel}>
 					{content}
 				</Link>
@@ -56,7 +55,7 @@ export function PageBackLink({
 			size={withLabel ? "sm" : "icon"}
 			onClick={onClick}
 			aria-label={ariaLabel}
-			className={classes}
+			className={className}
 		>
 			{content}
 		</Button>

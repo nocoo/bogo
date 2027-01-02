@@ -183,8 +183,8 @@ function CreateFieldForm({
 					<X className="size-basalt-icon" />
 				</Button>
 			</div>
-			<div className="grid gap-3 sm:grid-cols-2">
-				<div>
+			<div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+				<div className="min-w-0">
 					<label htmlFor="field-name" className="text-xs text-basalt-muted-foreground">
 						Name
 					</label>
@@ -198,7 +198,7 @@ function CreateFieldForm({
 						autoFocus={true}
 					/>
 				</div>
-				<div>
+				<div className="min-w-0">
 					<label htmlFor="field-type" className="text-xs text-basalt-muted-foreground">
 						Type
 					</label>
@@ -397,7 +397,7 @@ function FieldDefRow({
 						variant="ghost"
 						size="icon-sm"
 						onClick={() => setEditing(true)}
-						className="shrink-0 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+						className="transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
 						aria-label={`Edit ${def.name}`}
 					>
 						<Pencil className="size-basalt-icon" />
@@ -408,7 +408,7 @@ function FieldDefRow({
 					size="icon-sm"
 					onClick={() => onRemove(def.id)}
 					disabled={isRemoving}
-					className="shrink-0 text-basalt-muted-foreground hover:text-basalt-danger"
+					className="text-basalt-muted-foreground hover:text-basalt-danger"
 					aria-label={`Delete ${def.name}`}
 				>
 					{isRemoving ? (
