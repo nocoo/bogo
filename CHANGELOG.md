@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.5 — 2027-01-02
+
+- chore(ui): upgrade `@nocoo/basalt` from `^3.10.0` to `^3.10.5`, adopt responsive `AppShell` / sticky mobile `AppHeader` (`titleAs="span"`) / direct `ContentIsland` / CSS-hidden rail + persistent `SidebarDrawer`, add mobile Safari `viewport-fit=cover` + light/dark `theme-color` + L0 `html` background (`min-height: 100%`), harden responsive/bare grids (`grid-cols-1` + `min-w-0`), and clean up redundant `Button` / `TabsContent` overrides (#207).
+- chore(deps): bump `@tanstack/react-query` (`5.109.0`), `marked` (`18.4.5`), and `ws` override (`8.23.4`) (#204).
+
 ## v1.1.4 — 2026-12-29
 
 - fix(live): harden `/api/live` early return before `accessAuth`, add 2,000 ms D1 probe deadline, explicit missing-binding `503` (`status: "down"`), `checks.db`, and `system1-live` response headers (`charset=utf-8`, `no-store`, `nosniff`, `noindex`).
