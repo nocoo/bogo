@@ -52,7 +52,7 @@ export function TagsSettingsPage() {
 					<TabsTrigger value="document">Document Tags</TabsTrigger>
 					<TabsTrigger value="person">Person Tags</TabsTrigger>
 				</TabsList>
-				<TabsContent value={scope} className="mt-4">
+				<TabsContent value={scope}>
 					{vm.isLoading ? (
 						<LayerCard>
 							<LayerCard.Loading label="Loading tags" />

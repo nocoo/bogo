@@ -44,44 +44,42 @@ function DashboardLayoutInner() {
 		<AppShell>
 			<AppSkipLink href="#main-content">Skip to main content</AppSkipLink>
 
-			{!isMobile && (
+			<div className="hidden md:flex">
 				<SidebarProvider storageKey={SIDEBAR_COLLAPSED_KEY}>
 					<Sidebar ariaLabel="Main navigation" />
 				</SidebarProvider>
-			)}
+			</div>
 
-			{isMobile && (
-				<SidebarDrawer
-					id={drawerId}
-					open={mobileOpen}
-					onOpenChange={setMobileOpen}
-					returnFocusRef={menuButton}
-					title="Navigation"
-					description="Browse Bogo dashboard pages"
-				>
-					<Sidebar
-						ariaLabel="Navigation"
-						variant="mobile"
-						onNavigate={() => setMobileOpen(false)}
-						onDismiss={() => setMobileOpen(false)}
-					/>
-				</SidebarDrawer>
-			)}
+			<SidebarDrawer
+				id={drawerId}
+				open={mobileOpen}
+				onOpenChange={setMobileOpen}
+				returnFocusRef={menuButton}
+				title="Navigation"
+				description="Browse Bogo dashboard pages"
+			>
+				<Sidebar
+					ariaLabel="Navigation"
+					variant="mobile"
+					onNavigate={() => setMobileOpen(false)}
+					onDismiss={() => setMobileOpen(false)}
+				/>
+			</SidebarDrawer>
 
 			<AppMain>
 				<AppHeader
+					titleAs="span"
 					leading={
-						isMobile ? (
-							<AppHeaderMenuButton
-								ref={menuButton}
-								label="Open navigation menu"
-								tooltip={false}
-								aria-expanded={mobileOpen}
-								aria-haspopup="dialog"
-								aria-controls={drawerId}
-								onClick={() => setMobileOpen(true)}
-							/>
-						) : null
+						<AppHeaderMenuButton
+							ref={menuButton}
+							className="md:hidden"
+							label="Open navigation menu"
+							tooltip={false}
+							aria-expanded={mobileOpen}
+							aria-haspopup="dialog"
+							aria-controls={drawerId}
+							onClick={() => setMobileOpen(true)}
+						/>
 					}
 					breadcrumbs={breadcrumbs}
 					breadcrumbsLabel="Breadcrumb"
@@ -93,11 +91,9 @@ function DashboardLayoutInner() {
 						</>
 					}
 				/>
-				<div className="flex min-h-0 flex-1 flex-col px-basalt-space-lg pb-basalt-space-lg md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-					<ContentIsland className="relative">
-						<Outlet />
-					</ContentIsland>
-				</div>
+				<ContentIsland className="relative">
+					<Outlet />
+				</ContentIsland>
 			</AppMain>
 		</AppShell>
 	);

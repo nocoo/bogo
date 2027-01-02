@@ -49,7 +49,7 @@ export function OverviewPage() {
 				/>
 			) : (
 				<>
-					<div className="grid gap-4 sm:grid-cols-2">
+					<div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
 						{[
 							{
 								title: "Documents",
@@ -66,7 +66,7 @@ export function OverviewPage() {
 								hint: "Profiles and reporting relationships",
 							},
 						].map(({ title, href, icon: Icon, query, hint }) => (
-							<LayerCard key={href} padding="none">
+							<LayerCard key={href} padding="none" className="min-w-0">
 								<Link
 									to={href}
 									className="group flex items-start justify-between gap-4 p-5 transition-colors hover:bg-basalt-hover"
@@ -88,9 +88,10 @@ export function OverviewPage() {
 							</LayerCard>
 						))}
 					</div>
-					<div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+					<div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 						<SectionRule
 							title="Recent documents"
+							className="min-w-0"
 							actions={
 								<Button asChild variant="ghost" size="sm">
 									<Link to="/documents">
@@ -143,6 +144,7 @@ export function OverviewPage() {
 						</SectionRule>
 						<SectionRule
 							title="People"
+							className="min-w-0"
 							actions={
 								<Button asChild variant="ghost" size="sm">
 									<Link to="/table">

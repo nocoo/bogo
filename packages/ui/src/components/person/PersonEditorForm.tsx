@@ -140,8 +140,8 @@ export function PersonEditorForm({
 	);
 
 	const nameTitleBlock = (
-		<div className={isPage ? "grid gap-4 sm:grid-cols-2" : "space-y-3"}>
-			<div>
+		<div className={isPage ? "grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2" : "space-y-3"}>
+			<div className="min-w-0">
 				<label htmlFor="edit-name" className="text-xs font-medium text-basalt-muted-foreground">
 					Name
 				</label>
@@ -153,7 +153,7 @@ export function PersonEditorForm({
 					className={fieldClass}
 				/>
 			</div>
-			<div>
+			<div className="min-w-0">
 				<label htmlFor="edit-title" className="text-xs font-medium text-basalt-muted-foreground">
 					Title
 				</label>
@@ -170,9 +170,9 @@ export function PersonEditorForm({
 	);
 
 	const managersBlock = (
-		<div className={isPage ? "grid gap-4 sm:grid-cols-2" : "space-y-3"}>
+		<div className={isPage ? "grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2" : "space-y-3"}>
 			{!person.isRoot && (
-				<div>
+				<div className="min-w-0">
 					<label
 						htmlFor="edit-manager"
 						className="text-xs font-medium text-basalt-muted-foreground"
@@ -193,7 +193,7 @@ export function PersonEditorForm({
 					</Select>
 				</div>
 			)}
-			<div>
+			<div className="min-w-0">
 				<label htmlFor="edit-dotted" className="text-xs font-medium text-basalt-muted-foreground">
 					Dotted-line manager
 				</label>
@@ -254,26 +254,26 @@ export function PersonEditorForm({
 		return (
 			<div className="flex flex-col gap-4">
 				{/* Full-width two-column board — matches Settings / Table L2 panels */}
-				<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-					<LayerCard className="space-y-4">
+				<div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
+					<LayerCard className="min-w-0 space-y-4">
 						<h2 className="text-sm font-semibold text-basalt-foreground">Profile</h2>
 						{avatarBlock}
 						{nameTitleBlock}
 					</LayerCard>
 
-					<LayerCard className="space-y-4">
+					<LayerCard className="min-w-0 space-y-4">
 						<h2 className="text-sm font-semibold text-basalt-foreground">Reporting</h2>
 						{managersBlock}
 					</LayerCard>
 
 					{hasCustomFields && fieldDefs && fieldValuesVm ? (
-						<LayerCard>
+						<LayerCard className="min-w-0">
 							<h2 className="mb-3 text-sm font-semibold text-basalt-foreground">Custom fields</h2>
 							<PersonFieldValues defs={fieldDefs} vm={fieldValuesVm} />
 						</LayerCard>
 					) : null}
 
-					<LayerCard>
+					<LayerCard className="min-w-0">
 						<h2 className="mb-3 text-sm font-semibold text-basalt-foreground">Tags</h2>
 						<TagPicker scope="person" entityId={person.id} assignedTags={person.tags} />
 					</LayerCard>

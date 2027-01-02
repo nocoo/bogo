@@ -33,7 +33,7 @@ export function TagPicker({ scope, entityId, assignedTags }: TagPickerProps) {
 			<DropdownMenuTrigger asChild>
 				<Button
 					variant="outline"
-					className="h-auto min-h-basalt-control max-w-full justify-start"
+					className="h-auto min-h-basalt-control min-w-0 max-w-full shrink justify-start whitespace-normal"
 					aria-label="Manage tags"
 				>
 					<Tags className="h-4 w-4 shrink-0" strokeWidth={1.5} />

@@ -165,7 +165,7 @@ function BogoSidebarBody({
 			<SidebarNav aria-label="Main navigation">
 				<SidebarSearch
 					shortcut="⌘K"
-					registerShortcut
+					registerShortcut={variant !== "mobile"}
 					onClick={(event) => {
 						event.preventDefault();
 						setSearchOpen(true);

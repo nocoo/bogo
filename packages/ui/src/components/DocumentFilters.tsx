@@ -98,8 +98,8 @@ export function DocumentFilters({
 				)}
 			</div>
 
-			<div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
-				<div className="space-y-2">
+			<div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
+				<div className="min-w-0 space-y-2">
 					<FieldLabel htmlFor="filter-type" label="Type" />
 					<Select value={value.typeId} onValueChange={(typeId) => patch({ typeId })}>
 						<SelectTrigger id="filter-type" className="w-full">
@@ -117,9 +117,9 @@ export function DocumentFilters({
 					</Select>
 				</div>
 
-				<div className="space-y-2">
+				<div className="min-w-0 space-y-2">
 					<FieldLabel label="Event date" />
-					<div className="flex items-center gap-2">
+					<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
 						<Input
 							type="date"
 							value={value.dateFrom}
@@ -138,7 +138,7 @@ export function DocumentFilters({
 					</div>
 				</div>
 
-				<div className="space-y-2 md:col-span-2">
+				<div className="min-w-0 space-y-2 md:col-span-2">
 					<FieldLabel label="Tags" />
 					{allTags.length === 0 ? (
 						<p className="text-basalt-sm text-basalt-muted-foreground">No tags defined</p>
@@ -168,7 +168,7 @@ export function DocumentFilters({
 					)}
 				</div>
 
-				<div className="space-y-2 md:col-span-2">
+				<div className="min-w-0 space-y-2 md:col-span-2">
 					<FieldLabel label="People" />
 					{allPersons.length === 0 ? (
 						<p className="text-basalt-sm text-basalt-muted-foreground">No people defined</p>

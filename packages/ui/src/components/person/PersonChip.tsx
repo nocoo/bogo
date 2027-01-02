@@ -66,7 +66,7 @@ export function PersonChip({
 						size="icon-sm"
 						onClick={onRemove}
 						disabled={isRemoving}
-						className="shrink-0 ml-auto text-basalt-muted-foreground hover:text-basalt-danger"
+						className="ml-auto text-basalt-muted-foreground hover:text-basalt-danger"
 						aria-label={`Remove ${name}`}
 					>
 						<X className="size-basalt-icon" />

@@ -105,7 +105,7 @@ test("mobile navigation drawer opens, dismisses, and returns focus to the menu b
 	await expect(menu).toBeFocused();
 });
 
-test("long mobile documents scroll inside the island and keep details reachable", async ({
+test("long mobile documents use document scrolling with sticky header and keep details reachable", async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
@@ -114,14 +114,18 @@ test("long mobile documents scroll inside the island and keep details reachable"
 		"Layout regression",
 	);
 	await expect(page.getByRole("heading", { name: "Version History", exact: true })).toBeAttached();
-	expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(844);
+	expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(844);
 
 	const details = page.getByRole("complementary", { name: "Document details" });
 	await details.scrollIntoViewIfNeeded();
 	await expect(details.getByLabel("Event date")).toBeInViewport();
-	expect(await page.evaluate(() => window.scrollY)).toBe(0);
+	expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 	const island = page.locator("main [data-basalt-surface-root]");
-	expect(await island.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+	expect(await island.evaluate((element) => element.scrollTop)).toBe(0);
+	const headerTop = await page
+		.locator("[data-basalt-header]")
+		.evaluate((element) => Math.round(element.getBoundingClientRect().top));
+	expect(headerTop).toBe(0);
 });
 
 test("people chart detail panels leave unclipped clearance for floating shadows", async ({

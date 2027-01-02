@@ -295,11 +295,11 @@ export function TablePage() {
 			/>
 			<div className="flex min-w-0 items-center gap-2">
 				<nav
-					className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+					className="-mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto p-1"
 					aria-label="Table views"
 				>
 					{views.map((view) => (
-						<Button key={view.id} asChild variant="ghost" size="sm" className="shrink-0">
+						<Button key={view.id} asChild variant="ghost" size="sm">
 							<Link
 								to={`/table?view=${view.id}`}
 								aria-current={activeView?.id === view.id ? "page" : undefined}

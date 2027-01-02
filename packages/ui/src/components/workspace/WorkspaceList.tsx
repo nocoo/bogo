@@ -66,7 +66,7 @@ function WorkspaceItem({
 						variant="ghost"
 						onClick={onSelect}
 						aria-pressed={isSelected}
-						className="h-auto w-full flex-col items-start justify-start py-1 text-left font-normal"
+						className="h-auto w-full shrink flex-col items-start justify-start py-1 text-left font-normal whitespace-normal"
 						aria-label={`Select ${workspace.name}`}
 					>
 						<span className="block max-w-full truncate text-sm font-medium text-basalt-foreground">

@@ -140,7 +140,7 @@ export function DocumentsPage() {
 								onValueChange={(value) => setSortBy(value as DocumentSort)}
 								disabled={isLoading}
 							>
-								<SelectTrigger className="w-48" aria-label="Sort documents">
+								<SelectTrigger className="w-48 max-w-full" aria-label="Sort documents">
 									<span className="inline-flex min-w-0 items-center gap-2 truncate">
 										<ArrowUpDown
 											className="h-3.5 w-3.5 shrink-0 text-basalt-muted-foreground"
@@ -403,9 +403,12 @@ function CreateDocumentForm({
 				</Button>
 			</div>
 			<div
-				className={cn("grid gap-3", docTypes.length > 0 && "sm:grid-cols-[minmax(0,1fr)_220px]")}
+				className={cn(
+					"grid min-w-0 grid-cols-1 gap-3",
+					docTypes.length > 0 && "sm:grid-cols-[minmax(0,1fr)_220px]",
+				)}
 			>
-				<div>
+				<div className="min-w-0">
 					<label htmlFor="doc-title" className="text-basalt-sm text-basalt-muted-foreground">
 						Title
 					</label>
@@ -428,7 +431,7 @@ function CreateDocumentForm({
 					/>
 				</div>
 				{docTypes.length > 0 && (
-					<div>
+					<div className="min-w-0">
 						<label
 							htmlFor="doc-type-select"
 							className="text-basalt-sm text-basalt-muted-foreground"
@@ -491,7 +494,7 @@ function DocumentRow({
 
 	return (
 		<li className="group transition-colors hover:bg-basalt-hover">
-			<div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex">
+			<div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex">
 				<Link
 					to={`/documents/${doc.id}`}
 					className="flex min-w-0 flex-1 items-center gap-3"
@@ -560,7 +563,7 @@ function DocumentRow({
 					size="icon-sm"
 					onClick={() => onRemove(doc.id)}
 					disabled={isRemoving}
-					className="col-start-2 row-start-1 shrink-0 text-basalt-muted-foreground hover:text-basalt-danger sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+					className="col-start-2 row-start-1 text-basalt-muted-foreground hover:text-basalt-danger sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
 					aria-label={`Delete ${doc.title}`}
 				>
 					{isRemoving ? (

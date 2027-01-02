@@ -327,7 +327,7 @@ function DocTypeRow({
 					variant="ghost"
 					size="icon-sm"
 					onClick={() => setEditing(true)}
-					className="shrink-0 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+					className="transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
 					aria-label={`Edit ${docType.name}`}
 				>
 					<Pencil className="size-basalt-icon" />
@@ -338,7 +338,7 @@ function DocTypeRow({
 				size="icon-sm"
 				onClick={() => onRemove(docType.id)}
 				disabled={isRemoving}
-				className="shrink-0 text-basalt-muted-foreground hover:text-basalt-danger"
+				className="text-basalt-muted-foreground hover:text-basalt-danger"
 				aria-label={`Delete ${docType.name}`}
 			>
 				{isRemoving ? (
